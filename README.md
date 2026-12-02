@@ -25,7 +25,7 @@ Not a rule dump. A detection engineering portfolio.
 
 ---
 
-## ✅ Detection Coverage (v0.2)
+## ✅ Detection Coverage (v0.3)
 
 | Technique | Name | Tactic | Level | Platform | Status |
 |-----------|------|--------|-------|----------|--------|
