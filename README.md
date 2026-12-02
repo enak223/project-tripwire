@@ -25,20 +25,24 @@ Not a rule dump. A detection engineering portfolio.
 
 ---
 
-## ✅ Detection Coverage (v0.3)
+## ✅ Detection Coverage (v0.3 — re-validated 2026-12-02)
 
-| Technique | Name | Tactic | Level | Platform | Status |
-|-----------|------|--------|-------|----------|--------|
-| T1003.007 | OS Credential Dumping: /proc Filesystem | Credential Access | 12 | Linux | ✅ Validated |
-| T1136.001 | Create Account: Local Account | Persistence | 10 | Linux | ✅ Validated |
-| T1070.003 | Indicator Removal: Clear Command History | Defense Evasion | 9 | Linux | ✅ Validated |
-| T1053.003 | Scheduled Task/Job: Cron | Execution / Persistence | 10 | Linux | ✅ Validated |
-| T1110.001 | Brute Force: Password Guessing (SSH) | Credential Access | 14 | Linux | ✅ Validated |
-| T1543.003 | Create/Modify System Process: Systemd Service | Persistence | 11 | Linux | ✅ Validated |
-| T1562.001 | Impair Defenses: Disable or Modify Tools | Defense Evasion | 14 | Linux | ✅ Validated |
-| T1046 | Network Service Discovery | Discovery | 10 | Linux | ✅ Validated |
-| T1082 | System Information Discovery | Discovery | 5 | Linux | ✅ Validated |
-| T1548.003 | Abuse Elevation Control: Sudo and Sudo Caching | Privilege Escalation | 4 | Linux | ✅ Validated |
+| Technique | Name | Tactic | Rule ID | Level | Time-to-Detect | Status |
+|-----------|------|--------|---------|-------|----------------|--------|
+| T1003.007 | OS Credential Dumping: /proc Filesystem | Credential Access | 101001 | 12 | ~0.4–1.5 s | ✅ Validated |
+| T1136.001 | Create Account: Local Account | Persistence | 101002 | 10 | ~1.2 s | ✅ Validated |
+| T1070.003 | Indicator Removal: Clear Command History | Defense Evasion | 101004 | 9 | ~0.5 s | ✅ Validated (incl. negative test) |
+| T1053.003 | Scheduled Task/Job: Cron | Execution / Persistence | 101005 | 10 | ~0.6 s | ✅ Validated |
+| T1110.001 | Brute Force: Password Guessing (SSH) | Credential Access | 101006 / 101007 | 14 | ~1 s | ✅ Validated |
+| T1543.003 | Create/Modify System Process: Systemd Service | Persistence | 101009 | 11 | ~0.9 s | ✅ Validated |
+| T1562.001 | Impair Defenses: Disable or Modify Tools | Defense Evasion | 101010 / 101015 | 14 | ≤ 8 s / ~6 s* | ✅ Validated |
+| T1046 | Network Service Discovery | Discovery | 86601 + Suricata sid 1000101 | 10 | ~5.5 s | ✅ Validated |
+| T1082 | System Information Discovery | Discovery | 101014 | 5 | ~0.1 s | ✅ Validated |
+| T1548.003 | Abuse Elevation Control: Sudo and Sudo Caching | Privilege Escalation | 101011 | 3 | ~6 s* | ✅ Validated |
+
+Time-to-detect is measured from the attack finishing to the Wazuh alert, on a single clock (both taken
+on ubuntuai), with about ±0.6 s of noise. \*Measured within 90 s of a manager restart; to be re-measured.
+Full measurements and the fixes made during re-validation are in each rule's `validation/art_test.md`.
 
 ---
 
@@ -128,9 +132,10 @@ Atomic Red Team test selected (MITRE technique)
 | **Windows Telemetry** | Sysmon (SwiftOnSecurity cfg) | Process creation, network, registry, file event logging |
 | **Linux Telemetry** | Auditd | Syscall-level event logging on Ubuntu endpoints |
 | **Attacker Platform** | Kali Linux | ART execution, manual attack simulation |
+| **Network IDS** | Suricata 8 | T1046 scan detection on ubuntuai (`ens37`), eve.json shipped to Wazuh |
 | **Log Visualization** | Wazuh Dashboard | Real-time alert review and rule tuning |
 | **Scripting** | Python 3.10+ | Coverage matrix generation, ATT&CK Navigator JSON export |
-| **Host OS** | Ubuntu 22.04 | Wazuh manager host (192.168.248.20) |
+| **Host OS** | Ubuntu 26.04 | Wazuh manager host (192.168.248.20) and Linux target (192.168.248.139) |
 | **Virtualization** | VMware Workstation | Homelab multi-VM environment |
 
 ---
@@ -150,7 +155,10 @@ Atomic Red Team test selected (MITRE technique)
 - Every rule in the library has at least one documented Atomic Red Team test case
 - Tests executed live in the homelab against real endpoints — not mocked
 - Validation record includes: ART test ID, command executed, expected log artifact, Wazuh rule fired, alert level, time-to-detect
+- Time-to-detect measured on a single clock (attack and alert timestamps both taken on the Wazuh host) — see the coverage table above
 - False negative testing: rules are tuned until detection is confirmed before committing
+- False positive testing where it matters: T1070.003 is proven silent on normal shell exits (history append), not just loud on a wipe
+- Periodic re-validation: the 2026-12-02 pass found and fixed five detections that had silently stopped working
 
 ### 🗺️ MITRE ATT&CK Coverage Matrix
 
@@ -178,7 +186,7 @@ Atomic Red Team test selected (MITRE technique)
 project-tripwire/
 ├── README.md
 ├── LICENSE
-├── CASE_STUDY_butter.md                       # Real-world T1136.001 + T1070.003 investigation
+├── CASE_STUDY_butter.md                       # Persistence-artifact investigation (being revised)
 ├── .gitignore
 │
 ├── rules/                                     # 10 rules · 6 tactics · all ✅ ART-validated
@@ -212,8 +220,11 @@ project-tripwire/
 │   │   └── tripwire_decoders.xml              # Custom decoders
 │   └── tripwire_rules.xml                     # Master Wazuh rule file (all techniques)
 │
-└── auditd/
-    └── audit.rules                            # Validated auditd rules for ubuntu-webserver
+├── auditd/
+│   └── audit.rules                            # Validated auditd rules for ubuntu-webserver
+│
+└── suricata/
+    └── tripwire_local.rules                   # T1046 SYN-burst rule (sid 1000101) for ubuntuai
 ```
 
 ---
@@ -226,6 +237,7 @@ Wazuh 4.12 manager running (192.168.248.20 — ubuntuai VM)
 Wazuh agents enrolled on Windows 11 (192.168.248.128) and Ubuntu Web Server (192.168.248.139)
 Sysmon installed on Windows 11 with SwiftOnSecurity config
 Auditd running on Ubuntu endpoints
+Suricata on ubuntuai (192.168.248.20) monitoring ens37, with eve.json read by the local Wazuh agent
 Kali Linux (192.168.248.130) for Atomic Red Team execution
 Python 3.10+
 sigma-cli (for Sigma rule conversion)
@@ -255,7 +267,10 @@ echo tripwire_cron:write >> /var/ossec/etc/lists/audit-keys
 ```bash
 # Run on ubuntuai (192.168.248.20)
 sudo docker cp wazuh/tripwire_rules.xml single-node-wazuh.manager-1:/var/ossec/etc/rules/tripwire_rules.xml
-sudo docker exec single-node-wazuh.manager-1 /var/ossec/bin/wazuh-control restart
+sudo docker exec single-node-wazuh.manager-1 chmod 664 /var/ossec/etc/rules/tripwire_rules.xml
+# Test the config first; restart only if it passes (a bad rules file stops the manager loading rules)
+sudo docker exec single-node-wazuh.manager-1 /var/ossec/bin/wazuh-analysisd -t && \
+  sudo docker exec single-node-wazuh.manager-1 /var/ossec/bin/wazuh-control restart
 ```
 
 ### 4. Deploy Auditd Rules on Linux Endpoints
@@ -263,12 +278,21 @@ sudo docker exec single-node-wazuh.manager-1 /var/ossec/bin/wazuh-control restar
 ```bash
 # Run on ubuntu-webserver (192.168.248.139)
 sudo cp auditd/audit.rules /etc/audit/rules.d/tripwire.rules
-sudo auditctl -D
-sudo auditctl -R /etc/audit/rules.d/tripwire.rules
-sudo service auditd restart
+sudo augenrules --load
+sudo auditctl -l | grep -c tripwire        # expect 19
 ```
 
-### 5. Validate with Atomic Red Team
+### 5. Deploy the Suricata Rule (T1046)
+
+```bash
+# Run on ubuntuai (192.168.248.20)
+sudo install -d -o root -g suricata -m 750 /etc/suricata/rules
+sudo install -o root -g suricata -m 640 suricata/tripwire_local.rules /etc/suricata/rules/
+# Add "  - /etc/suricata/rules/tripwire_local.rules" under rule-files: in /etc/suricata/suricata.yaml
+sudo suricata -T -c /etc/suricata/suricata.yaml && sudo systemctl restart suricata
+```
+
+### 6. Validate (and Clean Up)
 
 ```bash
 # Run on ubuntu-webserver (192.168.248.139)
@@ -277,19 +301,29 @@ sudo service auditd restart
 sudo cat /proc/1/environ > /dev/null
 
 # T1136.001
-sudo useradd tripwire-test
+sudo useradd tripwire-test && sudo userdel tripwire-test
 
 # T1070.003
 cat /dev/null > ~/.bash_history
 
-# T1053.003
+# T1053.003 — then remove the test job
 (crontab -l 2>/dev/null; echo "* * * * * echo tripwire") | crontab -
+crontab -l | grep -v 'echo tripwire' | crontab -
+```
+
+```bash
+# T1046 — run on Kali (192.168.248.130); needs 20+ ports to cross the threshold
+sudo nmap -n -sS -T4 192.168.248.139
 ```
 
 ```bash
 # Confirm alerts fired — run on ubuntuai (192.168.248.20)
-sudo docker exec single-node-wazuh.manager-1 grep -A 2 "101001\|101002\|101004\|101005" /var/ossec/logs/alerts/alerts.log | tail -20
+sudo docker exec single-node-wazuh.manager-1 grep -E '"id":"(101001|101002|101004|101005|86601)"' /var/ossec/logs/alerts/alerts.json | tail -5
 ```
+
+Always run each test's cleanup. Leftover test persistence is indistinguishable from the real thing —
+the 2026-12-02 re-validation found Atomic Red Team cron and account artifacts that had been left in
+place for months.
 
 ---
 
@@ -312,9 +346,37 @@ keys may not match rules correctly. See Setup Step 2 above.
 ubuntu-webserver runs a full GNOME desktop, which generates background activity
 from processes like `gvfsd-metadata`, `ptyxis-agent`, and `gsd-housekeeping`.
 Detection rules are tuned to minimize noise:
-- T1003.007: Auditd rule removed from broad /proc watch; rule relies on logtest-confirmed detection
-- T1070.003: Auditd watch scoped to .bash_history files only (not all of /home)
+- T1003.007: Auditd rule scoped to `/proc/1/environ` and to logged-in users (`auid>=1000`), which removed a
+  burst of ~23 level-12 alerts every time the Wazuh agent restarted
+- T1070.003: Auditd watch scoped to .bash_history files only (not all of /home); bash appending or chowning
+  the file on shell exit is silenced by rule 101016 based on the open flags, not the process name
 - T1136.001 and T1053.003: Clean detections via syslog/journald with no FP noise
+
+### Rule Evaluation Order — First Match Wins
+Custom rules chain from built-in rules normally with `<if_sid>`. What bites is sibling order: Wazuh tries a
+parent's children in order and stops at the first match, and built-in children load first. Stock rule 5407
+("Successful sudo executed") matches every sudo, so a custom child of 5400 never ran. Tripwire's sudo rules
+are therefore children of stock 5402, with the specific rule (101015) ordered before the general one (101011).
+
+### OS_Regex Is Not Regex
+Wazuh's legacy `<regex>` (OS_Regex) has no alternation inside groups, `.` is a literal dot (`\.` is any
+character), and `*`/`+` only follow backslash classes. `<match>` is a plain string match. Rules that need
+`(stop|disable|mask)` or `.*` use `<regex type="pcre2">`. Test with `wazuh-analysisd -t` before restarting.
+
+### if_matched_sid Needs a Time Window
+`<if_matched_sid>` and `<same_source_ip />` only work together with `frequency`/`timeframe`. To raise the
+severity of a stock frequency rule (5712, 5720), use a plain `<if_sid>` child, which fires on the same event.
+
+### T1046 — Why Stock Signatures Missed Scans
+ET 2024364 (Nmap user-agent) needs an HTTP service on the target and a default NSE user-agent. ET 2009582
+(`NMAP -sS window 1024`) is disabled by default and only matches `$EXTERNAL_NET` sources, so it can never
+fire for an attacker inside `HOME_NET`. Tripwire uses a behavioral local rule instead: 20+ bare SYNs from
+one source to `$HOME_NET` within 10 s (`suricata/tripwire_local.rules`).
+
+### Package Upgrades Can Silently Break Detections
+A Suricata package upgrade reset the capture interface to `eth0`, and Suricata crash-looped for months
+while systemd reported it as active. After any upgrade, check `suricata.log`, not just `systemctl status`.
+Ubuntu 26.04 also ships Rust coreutils and sudo-rs; both still produce the fields Tripwire relies on.
 
 ---
 
@@ -388,6 +450,7 @@ Detection rules are tuned to minimize noise:
 - Rule IDs in the `101000-101999` range are reserved for Tripwire — no conflict with Wazuh defaults, GhostNet (100600-100699), or NullByte (100500).
 - No credentials, API keys, or host-identifying data committed to the repository.
 - Atomic Red Team tests are run only on owned homelab VMs — never against external or production systems.
+- Suricata local rules use SIDs in the local range (`1000101`) to avoid clashes with Emerging Threats.
 - Sigma rules are marked `status: test` until validated against live telemetry.
 - **Authorized use only.** All detection content must only be deployed on systems you own or have explicit written authorization to monitor.
 
@@ -407,6 +470,8 @@ Detection rules are tuned to minimize noise:
 | v0.2 | ART validation records for all 4 seed techniques | ✅ Complete |
 | v0.2 | Wazuh CDB list updated with custom Tripwire keys | ✅ Complete |
 | v0.3 | 10 rules across 6 tactics — all ART validated | ✅ Complete |
+| v0.3.1 | Re-validation: time-to-detect for all 10 rules; 5 broken detections fixed; Suricata restored | ✅ Complete |
+| v0.4 | Real captured alert samples for every rule; cleanup step in every validation record | 🔲 Planned |
 | v0.4 | ATT&CK Navigator heatmap (auto-generated) | 🔲 Planned |
 | v0.5 | 25 rules across all 12 ATT&CK tactics | 🔲 Planned |
 | v0.5 | Coverage matrix markdown report | 🔲 Planned |
@@ -442,4 +507,8 @@ Detection Engineering | Threat Hunting | SOC Automation | Vulnerability Manageme
 
 ---
 
-## Bonus Case Study: Real-World T1136.001 Discovery
+## Bonus Case Study: Persistence Artifacts on ubuntu-webserver
+
+An investigation of a root-group account (`butter`), anti-forensics in `/root` and, later, a root cron job
+running `/tmp/evil.sh`. The artifacts were traced to Atomic Red Team test defaults whose cleanup had never
+been run. See [`CASE_STUDY_butter.md`](CASE_STUDY_butter.md) (being revised to reflect this attribution).
