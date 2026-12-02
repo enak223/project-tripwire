@@ -176,149 +176,49 @@ Atomic Red Team test selected (MITRE technique)
 ## 📁 Project Structure
 ```
 project-tripwire/
-
 ├── README.md
-
+├── LICENSE
+├── CASE_STUDY_butter.md                       # Real-world T1136.001 + T1070.003 investigation
 ├── .gitignore
-
 │
-
-├── rules/
-
+├── rules/                                     # 10 rules · 6 tactics · all ✅ ART-validated
 │   ├── credential-access/
-
-│   │   └── T1003.007-proc-filesystem/    # ✅ Validated
-
-│   │       ├── wazuh_rule.xml
-
-│   │       ├── sigma_rule.yml
-
-│   │       ├── RUNBOOK.md
-
-│   │       └── validation/
-
-│   │           ├── art_test.md
-
-│   │           └── alert_sample.json
-
-│   ├── persistence/
-
-│   │   └── T1136.001-local-account/      # ✅ Validated
-
-│   │       ├── wazuh_rule.xml
-
-│   │       ├── sigma_rule.yml
-
-│   │       ├── RUNBOOK.md
-
-│   │       └── validation/
-
-│   │           ├── art_test.md
-
-│   │           └── alert_sample.json
-
+│   │   ├── T1003.007-proc-filesystem/
+│   │   └── T1110.001-brute-force/
 │   ├── defense-evasion/
-
-│   │   └── T1070.003-clear-history/      # ✅ Validated
-
-│   │       ├── wazuh_rule.xml
-
-│   │       ├── sigma_rule.yml
-
-│   │       ├── RUNBOOK.md
-
-│   │       └── validation/
-
-│   │           ├── art_test.md
-
-│   │           └── alert_sample.json
-
-│   ├── execution/
-
-│   │   └── T1053.003-cron-job/           # ✅ Validated
-
-│   │       ├── wazuh_rule.xml
-
-│   │       ├── sigma_rule.yml
-
-│   │       ├── RUNBOOK.md
-
-│   │       └── validation/
-
-│   │           ├── art_test.md
-
-│   │           └── alert_sample.json
-
-│   ├── initial-access/
-
-│   ├── privilege-escalation/
-
-│   ├── lateral-movement/
-
+│   │   ├── T1070.003-clear-history/
+│   │   └── T1562.001-disable-security-tools/
 │   ├── discovery/
-
-│   ├── collection/
-
-│   ├── exfiltration/
-
-│   ├── command-and-control/
-
-│   └── impact/
-
+│   │   ├── T1046-network-scan/
+│   │   └── T1082-system-info/
+│   ├── execution/
+│   │   └── T1053.003-cron-job/
+│   ├── persistence/
+│   │   ├── T1136.001-local-account/
+│   │   └── T1543.003-systemd-service/
+│   └── privilege-escalation/
+│       └── T1548.003-sudo-caching/
 │
-
+│   Each technique folder contains:
+│       ├── wazuh_rule.xml                     # Wazuh detection rule
+│       ├── sigma_rule.yml                     # Portable Sigma companion rule
+│       ├── RUNBOOK.md                         # Analyst triage runbook
+│       └── validation/
+│           ├── art_test.md                    # Atomic Red Team test record
+│           └── alert_sample.json              # Captured Wazuh alert
+│
 ├── wazuh/
-
 │   ├── decoders/
-
-│   └── tripwire_rules.xml                # Master Wazuh rule file (all techniques)
-
+│   │   └── tripwire_decoders.xml              # Custom decoders
+│   └── tripwire_rules.xml                     # Master Wazuh rule file (all techniques)
 │
-
-├── auditd/
-
-│   └── audit.rules                       # Validated auditd rules for ubuntu-webserver
-
-│
-
-├── sigma/
-
-│   ├── compiled/
-
-│   └── backends/
-
-│
-
-├── scripts/
-
-│   ├── generate_navigator.py
-
-│   ├── validate_rules.py
-
-│   └── coverage_report.py
-
-│
-
-├── coverage/
-
-│   └── tripwire_navigator.json
-
-│
-
-└── docs/
-
-├── rule_writing_guide.md
-
-├── sigma_conversion_guide.md
-
-├── art_testing_guide.md
-
-└── wazuh_rule_levels.md
+└── auditd/
+    └── audit.rules                            # Validated auditd rules for ubuntu-webserver
+```
 
 ---
 
 ## ⚙️ Setup & Installation
-```
 
 ### Prerequisites
 
