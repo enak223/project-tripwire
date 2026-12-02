@@ -1,35 +1,48 @@
-# Bonus Case Study: Real-World T1136.001 Discovery
+# Case Study: The `butter` Account — Investigated as an Intrusion, Traced to My Own Test Artifacts
 
 ## Overview
 
-During a routine audit of the homelab environment, an undocumented privileged account
-was discovered on the ubuntu-webserver (192.168.248.139) detection target — an account
-with no memory of being created, no log trail, and active anti-forensics in place.
-This is a real-world T1136.001 scenario, not a simulated one.
+During a homelab audit on June 21, 2026, I found an undocumented account on the ubuntu-webserver
+(192.168.248.139) detection target. It was in the root group, used `/root` as its home directory,
+had an active password I didn't recognize, and root's shell history had been disabled. I had no
+memory of creating it, so I investigated it as a live intrusion.
+
+The first version of this write-up concluded it was a real-world T1136.001 + T1070.003 compromise.
+**That conclusion was wrong.** During the Tripwire re-validation on December 1–2, 2026, I found a
+second artifact, a root cron job, whose own metadata pointed to Atomic Red Team. Every artifact in
+this case matches the default values of Atomic Red Team (ART) tests that I had run on this host on
+June 14, 2026, before Tripwire existed, and whose cleanup steps were never run.
+
+This case study keeps the original triage, then documents the attribution, the privilege-escalation
+path the leftovers had opened, and what changed in my testing process as a result.
 
 ---
 
-## Discovery
+## Discovery (June 21, 2026)
 
-While checking system accounts, the following entry appeared in `/etc/passwd`:
+While checking system accounts, this entry appeared in `/etc/passwd`:
+
+```
 butter:x:1002:0::/root:/bin/bash
+```
 
-Red flags immediately present:
-- **GID 0** — root group membership
-- **Home directory `/root`** — not a standard user home path
-- **No recollection** of ever creating this account
+Red flags:
+- **GID 0**: root group membership
+- **Home directory `/root`**: not a normal user home
+- **No recollection** of creating it
 
-Additional suspicious accounts found in the same audit:
+Two more unexpected accounts were found in the same audit:
+
+```
 art:x:1001:1001::/home/art:/bin/sh
-
 evil_user:x:997:100:evil_account:/home/evil_user:/bin/bash
+```
 
 ---
 
-## Forensic Triage
+## Forensic Triage (June 21, 2026)
 
 ### Step 1 — Log Analysis
-Searched all available auth.log files including rotated and gzipped archives:
 
 ```bash
 sudo grep butter /var/log/auth.log
@@ -39,133 +52,188 @@ sudo grep useradd /var/log/auth.log.1
 sudo zgrep useradd /var/log/auth.log.2.gz
 ```
 
-**Result:** No useradd events for `butter` in any log file. Creation event had been
-consumed by log rotation, indicating the account was created weeks or months prior.
+**Result:** no `useradd` events for `butter` in any retained log. The creation event had already
+rotated out.
 
-### Step 2 — Password Age Check
+### Step 2 — Password Age
+
 ```bash
 sudo chage -l butter
 ```
 
-**Result:**
-Last password change: Jun 14, 2026
+**Result:** last password change **June 14, 2026**; password and account never expire.
 
-Password expires: never
+### Step 3 — SSH Access
 
-Account expires: never
-
-Password was set on June 14, 2026 — correlating with active GhostNet session activity
-on the homelab that day.
-
-### Step 3 — SSH Access Check
 ```bash
 sudo ls -la /root/.ssh/
 sudo cat /root/.ssh/authorized_keys
 ```
 
-**Result:** `authorized_keys` was empty (0 bytes). No SSH backdoor established.
+**Result:** `authorized_keys` was empty (0 bytes). No SSH key backdoor.
 
-### Step 4 — Shadow File Check
+### Step 4 — Shadow File
+
 ```bash
 sudo grep -E "butter|evil_user|art" /etc/shadow | cut -d: -f1,2
 ```
 
-**Result:**
-art:!          <- no password (never activated)
+**Result:** `art` and `evil_user` had no usable password (`!`). `butter` had an active password hash.
 
-evil_user:!    <- no password (never activated)
+### Step 5 — Anti-Forensics in `/root`
 
-butter:yy
-y...  <- ACTIVE PASSWORD HASH
-
-Critical finding: `butter` had a real password set. `art` and `evil_user` did not.
-None of the operator's known passwords matched `butter`.
-
-### Step 5 — Anti-Forensics Discovery
 ```bash
 sudo ls -la /root/
 ```
 
 **Findings:**
-- `root/.bash_history` symlinked to `/dev/null` — all root commands silently discarded
-- `/root/.bashrc` contained injected line at EOF: `set +o history`
+- `/root/.bash_history` was a symlink to `/dev/null`, so root's commands were discarded
+- `/root/.bashrc` ended with an added line: `set +o history`
 
-This disables bash history for any interactive root shell, providing a second layer
-of anti-forensics coverage.
-
----
-
-## Indicators of Compromise (IOCs)
-
-| Indicator | Value |
-|-----------|-------|
-| Account name | `butter` |
-| UID | 1002 |
-| GID | 0 (root group) |
-| Home directory | `/root` |
-| Shell | `/bin/bash` |
-| Password | Active hash (unknown password) |
-| `.bash_history` | Symlinked to `/dev/null` |
-| `.bashrc` injection | `set +o history` at EOF |
-
----
-
-## MITRE ATT&CK Mapping
-
-| Technique | ID | Detail |
-|-----------|----|--------|
-| Create Account: Local Account | T1136.001 | `butter` account with root group membership |
-| Indicator Removal: Clear Command History | T1070.003 | `.bash_history -> /dev/null` + `set +o history` in `.bashrc` |
-
----
-
-## Response Actions Taken
+### Containment Taken (June 21)
 
 ```bash
-# Lock all three suspicious accounts
+# Lock the three unexpected accounts
 sudo usermod -L butter
 sudo usermod -L evil_user
 sudo usermod -L art
 
-# Remove .bashrc injection
+# Remove the .bashrc line and restore root's history file
 sudo sed -i '/set +o history/d' /root/.bashrc
-
-# Restore bash history file
 sudo rm /root/.bash_history
 sudo touch /root/.bash_history
 sudo chmod 600 /root/.bash_history
 sudo chown root:root /root/.bash_history
 ```
 
+The accounts were later deleted. As of December 2, 2026, `butter`, `evil_user` and `art` no longer exist.
+
 ---
 
-## Detection Gap Analysis
+## New Evidence (December 2, 2026)
 
-**Why Tripwire didn't catch this:**
+While tuning noisy auditd events during the Tripwire re-validation, I listed every crontab on
+ubuntu-webserver. Root's crontab ran a script from `/tmp` every minute:
 
-The T1136.001 Wazuh rule (Rule ID 101002) fires on `useradd` events captured via
-journald. The `butter` account was created before the Wazuh agent was deployed on
-ubuntu-webserver, and before the log rotation window. Local auth.log retains only
-~3 rotations of history.
+```
+* * * * * /tmp/evil.sh
+```
 
-**What this proves:**
+I treated it as an incident and looked before touching anything. The raw crontab file keeps a header
+that `crontab -l` hides:
 
-Detection rules are only as good as your monitoring coverage window. This is exactly
-why SIEM log forwarding with extended retention (90+ days) matters.
+```
+# DO NOT EDIT THIS FILE - edit the master and reinstall.
+# (/tmp/persistevil installed on Sun Jun 14 17:52:42 2026)
+# (Cron version -- $Id: crontab.c,v 2.13 1994/01/17 03:20:37 vixie Exp $)
+* * * * * /tmp/evil.sh
+```
+
+Other checks:
+- `/tmp/evil.sh`, `/tmp/persistevil` and `/tmp/notevil` did not exist (`/tmp` had been cleared by reboots)
+- The journal showed cron trying to run it every minute: `CRON[...]: (root) CMD (/tmp/evil.sh)`
+- The install date, **June 14, 2026 at 17:52**, is the same day `butter`'s password was set
+
+---
+
+## Root Cause: Uncleaned Atomic Red Team Tests
+
+Every artifact matches an ART test's **default** values:
+
+| Artifact found | Matching ART test | Default values in the test |
+|---|---|---|
+| `butter`, GID 0, home `/root`, `/bin/bash`, password set | T1136.001 test 3, "Create a new user in Linux with `root` UID and GID" | username `butter`, password `BetterWithButter`, `useradd -g 0 -M -d /root -s /bin/bash` |
+| `evil_user`, comment `evil_account`, system UID 997, no password | T1136.001 test 1, "Create a user account on a Linux system" | `useradd -M -N -r -s /bin/bash -c evil_account evil_user` |
+| `art` user | T1078.003 tests 8–9 (Linux local account) | creates a user named `art` |
+| `/root/.bash_history` → `/dev/null` | T1070.003 test 4, "Clear Bash history (ln dev/null)" | `ln -sf /dev/null ~/.bash_history` (no cleanup step) |
+| `set +o history` appended to `/root/.bashrc` | T1070.003 test 7, "Clear and Disable Bash History Logging" | `echo 'set +o history' >> ~/.bashrc` |
+| Root cron `* * * * * /tmp/evil.sh`, installed from `/tmp/persistevil` | T1053.003 test 1, "Cron - Replace crontab with referenced file" | command `/tmp/evil.sh`, temp file `/tmp/persistevil`; cleanup `crontab /tmp/notevil` |
+
+The file paths (`/root/...`), the root crontab and `butter`'s password being set without prompting
+are consistent with these tests having been run as root. The `butter` password was most likely the
+ART default; that can no longer be checked because the account has been deleted.
+
+**Conclusion:** no intruder. On June 14, 2026, I ran a set of Atomic Red Team tests on ubuntu-webserver
+as root, before the Wazuh agent was deployed and before Tripwire's first commit (June 19). The cleanup
+commands were never run. A week later I found the leftovers, didn't recognize them and investigated
+them as an attack.
+
+---
+
+## The Leftovers Were a Real Risk
+
+Even without an attacker, the leftovers were not harmless:
+
+- **The root cron job was a working privilege-escalation path.** `/tmp` is writable by every user, and
+  root ran `/tmp/evil.sh` every minute. Any local user who created that file would get code execution
+  as root within 60 seconds (T1053.003 + T1548). It had been in place for about five and a half months.
+- **`butter` was a root-group login with a known public password** until it was locked on June 21.
+- **Root's history was disabled**, which would have hidden real activity on the host.
+
+Response on December 2, 2026:
+
+```bash
+# Run on ubuntu-webserver (192.168.248.139)
+# Preserve evidence first
+sudo cat /var/spool/cron/crontabs/root > ~/evidence_root_crontab_art-T1053.003.txt
+crontab -l > ~/evidence_user_crontab_june-tests.txt
+
+# Remove root's crontab (its only entry was /tmp/evil.sh)
+sudo crontab -r
+
+# Remove leftover Tripwire T1053.003 validation jobs from June 19 (echo tripwire-test, -test2, -test4)
+crontab -l | grep -v 'echo tripwire-test' | crontab -
+```
+
+The same audit found three of the four cron jobs from Tripwire's own June 19 T1053.003 validation
+still running every minute. That test record never mentioned cleanup either.
+
+---
+
+## MITRE ATT&CK Mapping (of the test artifacts)
+
+| Technique | ID | Artifact |
+|-----------|----|----------|
+| Create Account: Local Account | T1136.001 | `butter` (root group), `evil_user` |
+| Valid Accounts: Local Accounts | T1078.003 | `art` |
+| Indicator Removal: Clear Command History | T1070.003 | `.bash_history → /dev/null`, `set +o history` in `.bashrc` |
+| Scheduled Task/Job: Cron | T1053.003 | root cron running `/tmp/evil.sh` |
+| Abuse Elevation Control Mechanism | T1548 | world-writable script path executed by root's cron |
+
+---
+
+## Lessons Learned
+
+1. **Attribute before you conclude.** The original write-up called this a real-world compromise
+   without checking the artifacts against the tools I had used. Searching the account names against
+   the ART test definitions would have settled it in minutes.
+2. **Test artifacts are indistinguishable from attacker artifacts.** That is the point of adversary
+   emulation, and it means cleanup has to be verified, not assumed.
+3. **Cleanup is part of the test.** Every Tripwire validation record now needs its cleanup command and
+   proof it ran. Atomic tests should be run with their cleanup (`Invoke-AtomicTest ... -Cleanup`) and
+   checked afterwards.
+4. **Leftovers can create real vulnerabilities.** A harmless test entry became a root privilege-escalation
+   path once `/tmp` was cleared.
+5. **Coverage windows matter.** The artifacts predated the Wazuh agent, and local logs had rotated. That
+   part of the original analysis still holds: centralized logging with longer retention would have kept
+   the creation events.
+6. **Raw files hold metadata the tools hide.** The crontab header that named `/tmp/persistevil` is not
+   shown by `crontab -l`.
 
 ---
 
 ## Interview Narrative
 
-During a homelab audit I discovered an undocumented privileged account named `butter`
-with GID 0 and home directory set to `/root` — essentially a root-group backdoor with
-an active password I couldn't identify. Forensic triage across all log files found no
-creation event due to log rotation. Anti-forensics were in place: root's `.bash_history`
-was symlinked to `/dev/null`, and `set +o history` had been injected into `/root/.bashrc`.
-I locked all suspicious accounts, removed the injection, and restored bash history.
-This is a real T1136.001 + T1070.003 scenario — not simulated — and it demonstrated
-exactly why centralized log forwarding with long retention matters.
+During a homelab audit I found an undocumented root-group account with an active password and root's
+shell history disabled. I triaged it as a live intrusion: logs, password age, SSH keys, shadow file,
+anti-forensics, then containment. Months later, while re-validating my detection rules, I found a root
+cron job running a script from `/tmp`. Its crontab header named the file it was installed from,
+`/tmp/persistevil`, which is Atomic Red Team's default. Every artifact matched ART test defaults:
+`butter` with GID 0, `evil_user`, the history tricks, and the cron job, all from tests I had run before
+deploying monitoring, without cleanup. So the intruder was me. But the leftovers were a real risk: the
+cron job was a working path to root for any local user. I preserved the evidence, removed it, corrected
+my original write-up and made verified cleanup a required step in every test record.
 
 ---
 
-*Discovered: June 21, 2026 | ubuntu-webserver (192.168.248.139) | Project Tripwire homelab*
+*Discovered: June 21, 2026 · Re-investigated and attributed: December 2, 2026 · ubuntu-webserver (192.168.248.139) · Project Tripwire homelab*
