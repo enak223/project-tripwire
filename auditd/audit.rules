@@ -1,5 +1,10 @@
 # Project Tripwire — Audit Rules
-# Validated on ubuntu-webserver (192.168.248.139) — Wazuh Agent + Auditd 4.1.2
+# Deployed on ubuntu-webserver (192.168.248.139) as /etc/audit/rules.d/tripwire.rules
+# Load with: sudo augenrules --load    Validated: 2026-12-02
+
+# T1003.007 — Credential Access: /proc/1/environ reads by logged-in users only
+# (auid filter avoids a burst of root/daemon reads when the Wazuh agent starts)
+-a always,exit -F arch=b64 -S openat -F path=/proc/1/environ -F auid>=1000 -F auid!=-1 -F key=tripwire_proc_cred
 
 # T1136.001 — Local Account Creation
 -w /etc/passwd -p wa -k tripwire_account_create
@@ -8,8 +13,7 @@
 -a always,exit -F arch=b64 -S execve -F exe=/usr/sbin/useradd -k tripwire_account_create
 -a always,exit -F arch=b64 -S execve -F exe=/usr/sbin/adduser -k tripwire_account_create
 
-# T1070.003 — Clear Command History
-# Scoped to .bash_history only — broad /home watch causes FP noise from gvfsd-metadata
+# T1070.003 — Clear Command History (watch only .bash_history files)
 -w /home/u-webserver/.bash_history -p wa -k tripwire_clear_history
 -w /root/.bash_history -p wa -k tripwire_clear_history
 
@@ -18,3 +22,16 @@
 -w /etc/crontab -p wa -k tripwire_cron
 -w /var/spool/cron/crontabs -p wa -k tripwire_cron
 -a always,exit -F arch=b64 -S execve -F exe=/usr/bin/crontab -k tripwire_cron
+
+# T1543.003 — Systemd Service Persistence
+-w /etc/systemd/system -p wa -k tripwire_systemd_service
+-w /usr/lib/systemd/system -p wa -k tripwire_systemd_service
+
+# T1562.001 — Disable Security Tools (context only; detection is Wazuh 101010/101015)
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/systemctl -k tripwire_disable_tools
+
+# T1082 — System Information Discovery
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/uname -F auid>=1000 -F auid!=-1 -k tripwire_sysinfo
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/id -F auid>=1000 -F auid!=-1 -k tripwire_sysinfo
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/whoami -F auid>=1000 -F auid!=-1 -k tripwire_sysinfo
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/hostname -F auid>=1000 -F auid!=-1 -k tripwire_sysinfo

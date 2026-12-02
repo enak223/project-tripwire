@@ -1,0 +1,9 @@
+# Project Tripwire — Suricata local rules
+# Deployed on ubuntuai (192.168.248.20) as /etc/suricata/rules/tripwire_local.rules
+# Listed under rule-files: in /etc/suricata/suricata.yaml (outside suricata-update's folder)
+#
+# T1046 — Network Service Discovery: one source sending 20+ bare SYNs to $HOME_NET in 10 s.
+# Uses "any -> $HOME_NET" because ET 2009582 is disabled by default and only matches
+# $EXTERNAL_NET sources, so it can never fire for an attacker inside the lab.
+# The message contains "portscan" so Wazuh rule 86601 picks it up. Validated 2026-12-02.
+alert tcp any any -> $HOME_NET any (msg:"TRIPWIRE portscan - TCP SYN burst from single source (T1046)"; flow:stateless; flags:S,12; threshold: type both, track by_src, count 20, seconds 10; classtype:attempted-recon; sid:1000101; rev:1;)
