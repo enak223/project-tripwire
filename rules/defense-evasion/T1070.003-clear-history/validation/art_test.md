@@ -29,3 +29,45 @@
 - Narrowed to watch only .bash_history files specifically
 - Wazuh CDB list required: echo tripwire_clear_history:write >> /var/ossec/etc/lists/audit-keys
 - Wazuh 4.12 audit.exe bug workaround: use audit.command field for negate filtering
+
+---
+
+## Re-validation 2026-12-02 — Time-to-Detect
+
+**Rule:** 101004 (level 9)
+
+**Result:** ✅ Detected after repair. Time-to-detect **~0.5 s**. Negative test passed.
+
+**What was broken:** 101004 excluded any event whose `audit.command` matched
+`...|bash|sh|vim|nano|cp|mv`. The wipe `cat /dev/null > ~/.bash_history` is performed by bash
+(the `>` redirect), so it was filtered out. auditd logged the event (`syscall=257 a2=241 comm="bash"`)
+but no alert fired (test at 2026-12-02 03:04:16 UTC). The filter also matched substrings, so `sh`
+excluded `zsh`, `dash` and `ssh`, and `cp` excluded `scp`.
+
+**Fix (commit e121c55):** decide by *how* the file is opened, not by which program opens it.
+Evidence from the host showed bash appends on exit (`openat a2=401`, O_WRONLY|O_APPEND) and then
+chowns the file (`syscall=92`), while the wipe truncates (`a2=241`, O_WRONLY|O_CREAT|O_TRUNC).
+`auditctl` rule loads also carry the key. New children of 101003, first match wins:
+- 101016 (silent): bash appending or chowning the file
+- 101017 (silent): auditctl loading the watch rule
+- 101004 (alert): everything else (truncation, deletion, relink, any other writer)
+
+Wazuh's audit decoder does not extract `a0`–`a3`, so 101016 matches the raw log text with pcre2.
+
+| Run (UTC) | Command | Attack finished | Alert | Time-to-detect |
+|---|---|---|---|---|
+| 2026-12-02 (positive) | `cat /dev/null > ~/.bash_history` | 14:52:46.870 | 14:52:47.326 | 0.456 s |
+
+**Negative test:** an interactive `bash` shell was started and exited on ubuntu-webserver around
+14:58 UTC. auditd recorded the append (`syscall=257 a2=401 comm="bash"`) and the chown
+(`syscall=92 comm="bash"`). No 101004 alert was raised.
+
+**Known false positive:** bash trimming a history file that has grown past `HISTFILESIZE` looks like a truncation.
+
+### How it was measured
+Single clock: the attack was launched from ubuntuai (192.168.248.20) over SSH, the finish time was
+taken on ubuntuai with `date -u` right after the SSH session closed, and the alert time was read from
+`alerts.json` in the Wazuh manager container, which also runs on ubuntuai. Both timestamps therefore
+come from the same clock. Caveats: ubuntuai's clock was drifting (chrony reported 67,736 ppm and a
+0.56 s backward step was observed), so sub-second figures carry about ±0.6 s of noise, and the finish
+time is recorded slightly after the command really finished, which biases the figure upward.

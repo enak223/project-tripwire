@@ -36,3 +36,35 @@
 - Suricata must be monitoring the correct interface (ens37 = 192.168.248.0/24)
 - UFW on ubuntu-webserver must allow port 22/tcp from Kali for SSH scan detection
 - Wazuh 4.12 file load order constraint: overwrite="yes" required on built-in 86601
+
+---
+
+## Re-validation 2026-12-02 — Time-to-Detect
+
+**Rule:** 86601 (level 10)
+
+**Result:** ✅ Detected after repair. Time-to-detect **~5.5 s** (Suricata detection to Wazuh alert).
+
+**What was broken:**
+1. Suricata on ubuntuai had been crash-looping since about 2026-07-12. Package upgrades reset the
+   af-packet interface to `eth0`, which does not exist (restart counter reached 2,353). The October
+   2026 config also dropped `ghostnet_otx.rules`. Fixed: `ens37` restored in 3 capture sections and
+   the GhostNet rules re-added (backups `suricata.yaml.bak-2026-12-01` and `-b`).
+2. With Suricata running, `nmap -sS -sV` still raised no alert. The June signature (ET 2024364, Nmap
+   user-agent) needs an HTTP service, and ubuntu-webserver had only port 22 open. ET 2009582
+   (`NMAP -sS window 1024`) is disabled by default and only matches `$EXTERNAL_NET` sources, so it can
+   never fire for an attacker inside `HOME_NET`. Suricata saw the scan (6 flows, 1 ssh event) but no
+   enabled signature matched it.
+
+**Fix:** new local Suricata rule `suricata/tripwire_local.rules` (sid 1000101): any source sending
+20+ bare SYNs to `$HOME_NET` within 10 s. Its message contains `portscan`, which 86601 already matches.
+
+**Method for this run:** scan from Kali; Suricata's own detection timestamp (embedded in the alert)
+and the Wazuh alert time both come from ubuntuai's clock.
+
+| Run | Command (Kali) | Suricata detection (UTC) | Wazuh alert (UTC) | Time-to-detect |
+|---|---|---|---|---|
+| 2026-12-02 | `sudo nmap -n -sS -T4 192.168.248.139` | 04:01:32.433 | 04:01:37.941 | 5.5 s |
+
+Alert: signature_id 1000101, "TRIPWIRE portscan - TCP SYN burst from single source (T1046)",
+src_ip 192.168.248.130. Slower than auditd rules, likely because eve.json (~970 MB) has never been rotated.

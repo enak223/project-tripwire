@@ -34,3 +34,26 @@
 - auid>=1000 filter ensures only interactive users trigger the rule
 - auid!=-1 filter excludes kernel/system processes
 - Multiple commands in quick succession indicates attacker pattern
+
+---
+
+## Re-validation 2026-12-02 — Time-to-Detect
+
+**Rule:** 101014 (level 5)
+
+**Result:** ✅ Detected. Time-to-detect **~0.1 s**.
+
+| Run (UTC) | Command | Attack finished | Alert | Time-to-detect |
+|---|---|---|---|---|
+| 2026-12-02 | `uname -a && id && whoami && hostname` | 03:21:19.108 | 03:21:19.249 | 0.141 s |
+
+Note: ubuntu-webserver now uses Rust coreutils (`cat` runs as `/usr/lib/cargo/bin/coreutils/cat`).
+The `exe=/usr/bin/...` rules still matched.
+
+### How it was measured
+Single clock: the attack was launched from ubuntuai (192.168.248.20) over SSH, the finish time was
+taken on ubuntuai with `date -u` right after the SSH session closed, and the alert time was read from
+`alerts.json` in the Wazuh manager container, which also runs on ubuntuai. Both timestamps therefore
+come from the same clock. Caveats: ubuntuai's clock was drifting (chrony reported 67,736 ppm and a
+0.56 s backward step was observed), so sub-second figures carry about ±0.6 s of noise, and the finish
+time is recorded slightly after the command really finished, which biases the figure upward.

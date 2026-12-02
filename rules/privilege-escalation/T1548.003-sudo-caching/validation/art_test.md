@@ -39,3 +39,36 @@ Workaround: Monitor for sudo -l via pam_tty_audit if required in production.
 - No custom auditd rule needed for sudo-to-root execution
 - T1548.003 MITRE mapping already present in built-in Wazuh rules
 - Tripwire rule 101011 restores this detection alongside T1562.001 overwrite
+
+---
+
+## Re-validation 2026-12-02 — Time-to-Detect
+
+**Rule:** 101011 (level 3)
+
+**Result:** ✅ Detected after repair.
+
+**What was broken:** 101011 was unreachable. Stock rule 5407 ("Successful sudo executed",
+`USER=\S+`) sits before it under the same parent (5400), and the broken 5402 overwrite (see T1562.001)
+never matched, so 5407 caught every sudo. Confirmed live: `sudo id` at 03:23:38 UTC alerted as
+**5407**, not 101011. The June record above shows rule 5402 firing with placeholder values
+(`13:xx:xx`, `sudo[xxxx]`), so 101011 had not been observed firing before.
+
+Note: ubuntu-webserver runs **sudo-rs 0.2.13**. Its log line keeps the classic format
+(`TTY=/dev/pts/1 ; PWD=... ; USER=root ; COMMAND=...`), so the stock sudo decoder still works.
+
+**Fix (commit b99110d):** 101011 is now a child of stock 5402, after 101015.
+
+| Run (UTC) | Command | Command finished | Alert | Time-to-detect |
+|---|---|---|---|---|
+| 2026-12-02 | `sudo id` | 14:46:28.636 | 14:46:35.035 (101011) | 6.4 s* |
+
+\* Measured within 90 s of a manager restart; both test alerts arrived in one batch. To be re-measured.
+
+### How it was measured
+Single clock: the attack was launched from ubuntuai (192.168.248.20) over SSH, the finish time was
+taken on ubuntuai with `date -u` right after the SSH session closed, and the alert time was read from
+`alerts.json` in the Wazuh manager container, which also runs on ubuntuai. Both timestamps therefore
+come from the same clock. Caveats: ubuntuai's clock was drifting (chrony reported 67,736 ppm and a
+0.56 s backward step was observed), so sub-second figures carry about ±0.6 s of noise, and the finish
+time is recorded slightly after the command really finished, which biases the figure upward.

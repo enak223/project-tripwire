@@ -30,3 +30,29 @@
 - Detection relies on Wazuh built-in syslog/journald parsing (rule 5902)
 - No auditd dependency — journald captures useradd natively
 - Clean detection with no false positives observed
+
+---
+
+## Re-validation 2026-12-02 — Time-to-Detect
+
+**Rule:** 101002 (level 10)
+
+**Result:** ✅ Detected. Time-to-detect **~1.2 s**.
+
+| Run (UTC) | Command | Attack finished | Alert | Time-to-detect |
+|---|---|---|---|---|
+| 2026-12-02 | `sudo useradd tripwire-ttd` | 03:03:10.369 | 03:03:11.559 | 1.190 s |
+
+Cleanup: `sudo userdel tripwire-ttd` run immediately after.
+
+**Related cleanup:** the `butter` (GID 0, home `/root`) and `evil_user` accounts described in
+`CASE_STUDY_butter.md` match Atomic Red Team T1136.001 tests 3 and 1 default values exactly. Both
+accounts (and `art`) no longer exist on ubuntu-webserver as of 2026-12-02.
+
+### How it was measured
+Single clock: the attack was launched from ubuntuai (192.168.248.20) over SSH, the finish time was
+taken on ubuntuai with `date -u` right after the SSH session closed, and the alert time was read from
+`alerts.json` in the Wazuh manager container, which also runs on ubuntuai. Both timestamps therefore
+come from the same clock. Caveats: ubuntuai's clock was drifting (chrony reported 67,736 ppm and a
+0.56 s backward step was observed), so sub-second figures carry about ±0.6 s of noise, and the finish
+time is recorded slightly after the command really finished, which biases the figure upward.

@@ -39,3 +39,25 @@
 - The audit.command field correctly identifies the creating process (tee)
 - negate filter excludes known package managers: systemd|snapd|apt|dpkg|snap|update
 - Auditd rules added to /etc/audit/rules.d/tripwire.rules on ubuntu-webserver
+
+---
+
+## Re-validation 2026-12-02 — Time-to-Detect
+
+**Rule:** 101009 (level 11)
+
+**Result:** ✅ Detected. Time-to-detect **~0.9 s**.
+
+| Run (UTC) | Command | Attack finished | Alert | Time-to-detect |
+|---|---|---|---|---|
+| 2026-12-02 | `echo "[Unit]" \| sudo tee /etc/systemd/system/tripwire-ttd.service` | 03:18:36.996 | 03:18:37.922 | 0.926 s |
+
+Cleanup: `sudo rm /etc/systemd/system/tripwire-ttd.service` run immediately after.
+
+### How it was measured
+Single clock: the attack was launched from ubuntuai (192.168.248.20) over SSH, the finish time was
+taken on ubuntuai with `date -u` right after the SSH session closed, and the alert time was read from
+`alerts.json` in the Wazuh manager container, which also runs on ubuntuai. Both timestamps therefore
+come from the same clock. Caveats: ubuntuai's clock was drifting (chrony reported 67,736 ppm and a
+0.56 s backward step was observed), so sub-second figures carry about ±0.6 s of noise, and the finish
+time is recorded slightly after the command really finished, which biases the figure upward.

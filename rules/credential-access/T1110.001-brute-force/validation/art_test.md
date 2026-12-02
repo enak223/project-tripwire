@@ -41,3 +41,35 @@
 - sshd-session program_name matches ^sshd pattern in Wazuh decoder (confirmed via logtest)
 - Custom tripwire_decoders.xml not strictly required but documents the Ubuntu 22.04 SSH split
 - Detection is fully functional end-to-end without any decoder modification
+
+---
+
+## Re-validation 2026-12-02 — Time-to-Detect
+
+**Rule:** 101006 (level 14)
+
+**Result:** ✅ Detected after repair. Time-to-detect **~1 s**.
+
+**What was broken:** 101006 and 101007 used `<if_matched_sid>` with `<same_source_ip />` but no
+`frequency` or `timeframe`, so they never fired. Stock rule 5712 still detected the attack (pre-fix run:
+5712 at 2026-12-02 03:37:47.107 UTC, about 1 s after the 8th attempt), but no Tripwire alert appeared.
+The June alert sample in this record has no timestamp, full log or agent ID, so it was not a captured alert.
+
+**Fix:** both rules are now plain children of the stock frequency rules (`<if_sid>5712</if_sid>` and
+`<if_sid>5720</if_sid>`). `same_source_ip` was removed because Wazuh rejects context options without
+`if_matched`, and 5712 already enforces the same source.
+
+**Method for this run:** 12 SSH attempts as non-existent user `fakeuser` from ubuntuai
+(`ssh -o BatchMode=yes ...`) instead of Hydra from Kali, so every timestamp comes from one clock.
+
+| Run (UTC) | Attempts | Last attempt | Alert | Time-to-detect |
+|---|---|---|---|---|
+| 2026-12-02 (post-fix) | 12 | 14:22:02.357 | 14:22:03.203 (101006) | ~1 s (0.85 s after the last attempt) |
+
+### How it was measured
+Single clock: the attack was launched from ubuntuai (192.168.248.20) over SSH, the finish time was
+taken on ubuntuai with `date -u` right after the SSH session closed, and the alert time was read from
+`alerts.json` in the Wazuh manager container, which also runs on ubuntuai. Both timestamps therefore
+come from the same clock. Caveats: ubuntuai's clock was drifting (chrony reported 67,736 ppm and a
+0.56 s backward step was observed), so sub-second figures carry about ±0.6 s of noise, and the finish
+time is recorded slightly after the command really finished, which biases the figure upward.
