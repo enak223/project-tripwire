@@ -487,8 +487,8 @@ Ubuntu 26.04 also ships Rust coreutils and sudo-rs; both still produce the field
 | Project | Description | Link |
 | ------- | ----------- | ---- |
 | **Project GhostNet** | Passive network baselining & anomaly detection — Zeek · Suricata · Wazuh | [github.com/enak223/project-ghostnet](https://github.com/enak223/project-ghostnet) |
-| **Project NullByte** | Automated CVE detection & remediation reporting — Nmap · NVD API · AI | [github.com/enak223/project-nullbyte](https://github.com/enak223/project-nullbyte) |
-| **Agentic AI for Security** | AI-powered SOC automation — n8n · Claude API · Wazuh | [github.com/enak223/agentic-ai-for-security](https://github.com/enak223/agentic-ai-for-security) |
+| **CVETriage** | Automated CVE detection & AI triage — Nmap · NVD API (CPE matching) · Claude | [github.com/enak223/cvetriage](https://github.com/enak223/cvetriage) |
+| **Project Huntsman** | AI threat hunter agent — Wazuh · n8n · LLM benchmarking | [github.com/enak223/huntsman](https://github.com/enak223/huntsman) |
 
 ---
 
