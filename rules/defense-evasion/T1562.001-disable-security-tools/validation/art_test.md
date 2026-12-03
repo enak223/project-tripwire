@@ -66,8 +66,12 @@ using `type="pcre2"`, ordered before 101011 (first match wins). Tested offline a
 | Run (UTC) | Command | Command finished | Alert | Time-to-detect |
 |---|---|---|---|---|
 | 2026-12-02 | `sudo systemctl stop auditd-tripwire-test` (non-existent unit, nothing stopped) | 14:46:28.636 | 14:46:35.035 (101015) | 6.4 s* |
+| 2026-12-03 | `sudo systemctl stop fail2ban-ttd-101015.service` (non-existent unit, nothing stopped) | 18:15:20.582 | 18:15:22.290 (101015) | **1.7 s** |
 
-\* Measured within 90 s of a manager restart; both test alerts arrived in one batch. To be re-measured.
+\* Measured within 90 s of a manager restart; both test alerts arrived in one batch. Re-measured on
+2026-12-03 with the manager running quietly for about 40 minutes: 1.7 s. The re-measurement was also taken
+after removing a duplicate log source on ubuntu-webserver (the agent read both journald and
+`/var/log/auth.log`), so it reflects one copy of each event, read from journald.
 
 ### How it was measured
 Single clock: the attack was launched from ubuntuai (192.168.248.20) over SSH, the finish time was
@@ -75,4 +79,5 @@ taken on ubuntuai with `date -u` right after the SSH session closed, and the ale
 `alerts.json` in the Wazuh manager container, which also runs on ubuntuai. Both timestamps therefore
 come from the same clock. Caveats: ubuntuai's clock was drifting (chrony reported 67,736 ppm and a
 0.56 s backward step was observed), so sub-second figures carry about ±0.6 s of noise, and the finish
-time is recorded slightly after the command really finished, which biases the figure upward.
+time is recorded slightly after the command really finished, which biases the figure slightly downward
+(the true time-to-detect is a little longer than the figure shown).

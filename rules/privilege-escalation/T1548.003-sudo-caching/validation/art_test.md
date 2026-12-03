@@ -62,8 +62,12 @@ Note: ubuntu-webserver runs **sudo-rs 0.2.13**. Its log line keeps the classic f
 | Run (UTC) | Command | Command finished | Alert | Time-to-detect |
 |---|---|---|---|---|
 | 2026-12-02 | `sudo id` | 14:46:28.636 | 14:46:35.035 (101011) | 6.4 s* |
+| 2026-12-03 | `sudo /usr/bin/echo ttd-101011-a` | 18:14:06.175 | 18:14:06.606 (101011) | **0.4 s** |
 
-\* Measured within 90 s of a manager restart; both test alerts arrived in one batch. To be re-measured.
+\* Measured within 90 s of a manager restart; both test alerts arrived in one batch. Re-measured on
+2026-12-03 with the manager running quietly for about 40 minutes: 0.4 s. The re-measurement was also taken
+after removing a duplicate log source on ubuntu-webserver (the agent read both journald and
+`/var/log/auth.log`), so it reflects one copy of each event, read from journald.
 
 ### How it was measured
 Single clock: the attack was launched from ubuntuai (192.168.248.20) over SSH, the finish time was
@@ -71,4 +75,5 @@ taken on ubuntuai with `date -u` right after the SSH session closed, and the ale
 `alerts.json` in the Wazuh manager container, which also runs on ubuntuai. Both timestamps therefore
 come from the same clock. Caveats: ubuntuai's clock was drifting (chrony reported 67,736 ppm and a
 0.56 s backward step was observed), so sub-second figures carry about ±0.6 s of noise, and the finish
-time is recorded slightly after the command really finished, which biases the figure upward.
+time is recorded slightly after the command really finished, which biases the figure slightly downward
+(the true time-to-detect is a little longer than the figure shown).
