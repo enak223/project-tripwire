@@ -135,7 +135,7 @@ Atomic Red Team test selected (MITRE technique)
 | **Network IDS** | Suricata 8 | T1046 scan detection on ubuntuai (`ens37`), eve.json shipped to Wazuh |
 | **Log Visualization** | Wazuh Dashboard | Real-time alert review and rule tuning |
 | **Scripting** | Python 3.10+ | Coverage matrix generation, ATT&CK Navigator JSON export |
-| **Host OS** | Ubuntu 26.04 | Wazuh manager host (192.168.248.20) and Linux target (192.168.248.139) |
+| **Host OS** | Ubuntu 26.04 | Wazuh manager host (192.168.248.20 lab / 192.168.31.20 management) and Linux target (192.168.248.139) |
 | **Virtualization** | VMware Workstation | Homelab multi-VM environment |
 
 ---
@@ -233,8 +233,8 @@ project-tripwire/
 
 ### Prerequisites
 
-Wazuh 4.12 manager running (192.168.248.20 — ubuntuai VM)
-Wazuh agents enrolled on Windows 11 (192.168.248.128) and Ubuntu Web Server (192.168.248.139)
+Wazuh 4.12 manager running on the ubuntuai VM: 192.168.248.20 on the lab network (`ens37`), 192.168.31.20 on the management network (`ens33`)
+Wazuh agents enrolled on Windows 11 (192.168.248.129, DHCP) and Ubuntu Web Server (192.168.248.139). The web server's agent reports to the manager over the management network (192.168.31.20:1514), so agent traffic stays off the lab network Suricata monitors
 Sysmon installed on Windows 11 with SwiftOnSecurity config
 Auditd running on Ubuntu endpoints
 Suricata on ubuntuai (192.168.248.20) monitoring ens37, with eve.json read by the local Wazuh agent
@@ -388,7 +388,9 @@ Ubuntu 26.04 also ships Rust coreutils and sudo-rs; both still produce the field
 
 │                                                              │
 
-│  VMnet: NAT / Host-Only (192.168.248.0/24)                   │
+│  Lab network:        192.168.248.0/24 (ens37)                │
+
+│  Management network: 192.168.31.0/24  (ens33)                │
 
 │                                                              │
 
@@ -396,7 +398,7 @@ Ubuntu 26.04 also ships Rust coreutils and sudo-rs; both still produce the field
 
 │  │  VM 1: ubuntuai — Wazuh Manager + Rule Engine        │    │
 
-│  │  IP: 192.168.248.20                                  │    │
+│  │  IP: 192.168.248.20 (lab), 192.168.31.20 (mgmt)      │    │
 
 │  │  Role: Wazuh 4.12, custom rules, decoders, coverage  │    │
 
@@ -410,7 +412,7 @@ Ubuntu 26.04 also ships Rust coreutils and sudo-rs; both still produce the field
 
 │  │  VM 2: ubuntu-webserver — Linux Detection Target     │    │
 
-│  │  IP: 192.168.248.139                                 │    │
+│  │  IP: 192.168.248.139 (lab), 192.168.31.133 (mgmt)    │    │
 
 │  │  Role: Wazuh agent, Auditd telemetry, ART target     │    │
 
@@ -434,7 +436,7 @@ Ubuntu 26.04 also ships Rust coreutils and sudo-rs; both still produce the field
 
 │  │  VM 4: Windows 11 — Windows Detection Target         │    │
 
-│  │  IP: 192.168.248.128                                 │    │
+│  │  IP: 192.168.248.129 (DHCP)                          │    │
 
 │  │  Role: Wazuh agent, Sysmon telemetry, ART target     │    │
 
