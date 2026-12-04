@@ -55,4 +55,38 @@ taken on ubuntuai with `date -u` right after the SSH session closed, and the ale
 `alerts.json` in the Wazuh manager container, which also runs on ubuntuai. Both timestamps therefore
 come from the same clock. Caveats: ubuntuai's clock was drifting (chrony reported 67,736 ppm and a
 0.56 s backward step was observed), so sub-second figures carry about ±0.6 s of noise, and the finish
-time is recorded slightly after the command really finished, which biases the figure upward.
+time is recorded slightly after the command really finished, which biases the figure slightly downward
+(the true time-to-detect is a little longer than the figure shown).
+
+---
+
+## Captured alert (real)
+
+Extracted on 2026-12-04 from the Wazuh manager's alert log (`/var/ossec/logs/alerts/`), trimmed to the
+fields a reviewer needs; `full_log` is cut at 240 characters. Earlier "Alert Sample" sections in this record
+are hand-written summaries, not captured output.
+
+**Rule 101002**
+
+```json
+{
+  "timestamp": "2026-12-02T17:37:03.679+0000",
+  "rule": {
+    "id": "101002",
+    "level": 10,
+    "description": "Tripwire [T1136.001]: New local user account created — possible persistence mechanism",
+    "mitre": [
+      "T1136.001"
+    ]
+  },
+  "agent": {
+    "id": "003",
+    "name": "ubuntu-webserver"
+  },
+  "location": "journald",
+  "srcip": null,
+  "full_log": "Dec 02 17:37:02 u-webserver useradd[18633]: new user: name=casefile-test, UID=1007, GID=1007, home=/home/casefile-test, shell=/bin/sh, from=/dev/pts/2"
+}
+```
+
+Captured during CASEFILE testing on 2026-12-02 (user `casefile-test`), the same rule path as the ART test.

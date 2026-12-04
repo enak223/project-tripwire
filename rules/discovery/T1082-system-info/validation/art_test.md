@@ -56,4 +56,36 @@ taken on ubuntuai with `date -u` right after the SSH session closed, and the ale
 `alerts.json` in the Wazuh manager container, which also runs on ubuntuai. Both timestamps therefore
 come from the same clock. Caveats: ubuntuai's clock was drifting (chrony reported 67,736 ppm and a
 0.56 s backward step was observed), so sub-second figures carry about ±0.6 s of noise, and the finish
-time is recorded slightly after the command really finished, which biases the figure upward.
+time is recorded slightly after the command really finished, which biases the figure slightly downward
+(the true time-to-detect is a little longer than the figure shown).
+
+---
+
+## Captured alert (real)
+
+Extracted on 2026-12-04 from the Wazuh manager's alert log (`/var/ossec/logs/alerts/`), trimmed to the
+fields a reviewer needs; `full_log` is cut at 240 characters. Earlier "Alert Sample" sections in this record
+are hand-written summaries, not captured output.
+
+**Rule 101014**
+
+```json
+{
+  "timestamp": "2026-12-03T18:09:59.631+0000",
+  "rule": {
+    "id": "101014",
+    "level": 5,
+    "description": "Tripwire [T1082]: System information discovery — hostname executed by 1000",
+    "mitre": [
+      "T1082"
+    ]
+  },
+  "agent": {
+    "id": "003",
+    "name": "ubuntu-webserver"
+  },
+  "location": "/var/log/audit/audit.log",
+  "srcip": null,
+  "full_log": "type=SYSCALL msg=audit(1796321399.904:12126): arch=c000003e syscall=59 success=yes exit=0 a0=5d1fd11a1a80 a1=5d1fd11b7d70 a2=5d1fd1273e90 a3=20 items=2 ppid=5315 pid=8468 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 "
+}
+```

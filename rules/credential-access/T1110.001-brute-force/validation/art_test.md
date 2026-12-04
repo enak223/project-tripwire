@@ -72,4 +72,38 @@ taken on ubuntuai with `date -u` right after the SSH session closed, and the ale
 `alerts.json` in the Wazuh manager container, which also runs on ubuntuai. Both timestamps therefore
 come from the same clock. Caveats: ubuntuai's clock was drifting (chrony reported 67,736 ppm and a
 0.56 s backward step was observed), so sub-second figures carry about ±0.6 s of noise, and the finish
-time is recorded slightly after the command really finished, which biases the figure upward.
+time is recorded slightly after the command really finished, which biases the figure slightly downward
+(the true time-to-detect is a little longer than the figure shown).
+
+---
+
+## Captured alert (real)
+
+Extracted on 2026-12-04 from the Wazuh manager's alert log (`/var/ossec/logs/alerts/`), trimmed to the
+fields a reviewer needs; `full_log` is cut at 240 characters. Earlier "Alert Sample" sections in this record
+are hand-written summaries, not captured output.
+
+**Rule 101006**
+
+```json
+{
+  "timestamp": "2026-12-02T14:22:03.203+0000",
+  "rule": {
+    "id": "101006",
+    "level": 14,
+    "description": "Tripwire [T1110.001]: SSH brute force — non-existent user from 192.168.248.20",
+    "mitre": [
+      "T1110.001"
+    ]
+  },
+  "agent": {
+    "id": "003",
+    "name": "ubuntu-webserver"
+  },
+  "location": "journald",
+  "srcip": "192.168.248.20",
+  "full_log": "Dec 02 14:22:01 u-webserver sshd-session[14937]: Invalid user fakeuser from 192.168.248.20 port 44696"
+}
+```
+
+This capture is from the 2026-12-02 re-validation, run from ubuntuai (192.168.248.20) rather than Kali.

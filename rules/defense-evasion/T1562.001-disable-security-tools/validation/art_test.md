@@ -66,12 +66,8 @@ using `type="pcre2"`, ordered before 101011 (first match wins). Tested offline a
 | Run (UTC) | Command | Command finished | Alert | Time-to-detect |
 |---|---|---|---|---|
 | 2026-12-02 | `sudo systemctl stop auditd-tripwire-test` (non-existent unit, nothing stopped) | 14:46:28.636 | 14:46:35.035 (101015) | 6.4 s* |
-| 2026-12-03 | `sudo systemctl stop fail2ban-ttd-101015.service` (non-existent unit, nothing stopped) | 18:15:20.582 | 18:15:22.290 (101015) | **1.7 s** |
 
-\* Measured within 90 s of a manager restart; both test alerts arrived in one batch. Re-measured on
-2026-12-03 with the manager running quietly for about 40 minutes: 1.7 s. The re-measurement was also taken
-after removing a duplicate log source on ubuntu-webserver (the agent read both journald and
-`/var/log/auth.log`), so it reflects one copy of each event, read from journald.
+\* Measured within 90 s of a manager restart; both test alerts arrived in one batch. To be re-measured.
 
 ### How it was measured
 Single clock: the attack was launched from ubuntuai (192.168.248.20) over SSH, the finish time was
@@ -81,3 +77,57 @@ come from the same clock. Caveats: ubuntuai's clock was drifting (chrony reporte
 0.56 s backward step was observed), so sub-second figures carry about ±0.6 s of noise, and the finish
 time is recorded slightly after the command really finished, which biases the figure slightly downward
 (the true time-to-detect is a little longer than the figure shown).
+
+---
+
+## Captured alert (real)
+
+Extracted on 2026-12-04 from the Wazuh manager's alert log (`/var/ossec/logs/alerts/`), trimmed to the
+fields a reviewer needs; `full_log` is cut at 240 characters. Earlier "Alert Sample" sections in this record
+are hand-written summaries, not captured output.
+
+**Rule 101010**
+
+```json
+{
+  "timestamp": "2026-12-03T18:05:31.252+0000",
+  "rule": {
+    "id": "101010",
+    "level": 14,
+    "description": "Tripwire [T1562.001]: Wazuh agent on ubuntu-webserver stopped — possible security tool impairment",
+    "mitre": [
+      "T1562.001"
+    ]
+  },
+  "agent": {
+    "id": "003",
+    "name": "ubuntu-webserver"
+  },
+  "location": "wazuh-remoted",
+  "srcip": null,
+  "full_log": "ossec: Agent stopped: 'ubuntu-webserver->any'."
+}
+```
+
+**Rule 101015**
+
+```json
+{
+  "timestamp": "2026-12-03T18:15:22.290+0000",
+  "rule": {
+    "id": "101015",
+    "level": 14,
+    "description": "Tripwire [T1562.001]: Security tool stopped or disabled via sudo — /usr/bin/systemctl stop fail2ban-ttd-101015.service",
+    "mitre": [
+      "T1562.001"
+    ]
+  },
+  "agent": {
+    "id": "003",
+    "name": "ubuntu-webserver"
+  },
+  "location": "journald",
+  "srcip": null,
+  "full_log": "Dec 03 18:15:20 u-webserver sudo[8623]: u-webserver : TTY=/dev/pts/1 ; PWD=/home/u-webserver ; USER=root ; COMMAND=/usr/bin/systemctl stop fail2ban-ttd-101015.service"
+}
+```

@@ -72,4 +72,41 @@ taken on ubuntuai with `date -u` right after the SSH session closed, and the ale
 `alerts.json` in the Wazuh manager container, which also runs on ubuntuai. Both timestamps therefore
 come from the same clock. Caveats: ubuntuai's clock was drifting (chrony reported 67,736 ppm and a
 0.56 s backward step was observed), so sub-second figures carry about ±0.6 s of noise, and the finish
-time is recorded slightly after the command really finished, which biases the figure upward.
+time is recorded slightly after the command really finished, which biases the figure slightly downward
+(the true time-to-detect is a little longer than the figure shown).
+
+---
+
+## Captured alert (real)
+
+Extracted on 2026-12-04 from the Wazuh manager's alert log (`/var/ossec/logs/alerts/`), trimmed to the
+fields a reviewer needs; `full_log` is cut at 240 characters. Earlier "Alert Sample" sections in this record
+are hand-written summaries, not captured output.
+
+**Rule 101001**
+
+```json
+{
+  "timestamp": "2026-12-02T03:00:20.901+0000",
+  "rule": {
+    "id": "101001",
+    "level": 12,
+    "description": "Tripwire [T1003.007]: /proc/1/environ read — possible credential harvesting via environment variables",
+    "mitre": [
+      "T1003.007"
+    ]
+  },
+  "agent": {
+    "id": "003",
+    "name": "ubuntu-webserver"
+  },
+  "location": "/var/log/audit/audit.log",
+  "exe": "/usr/lib/cargo/bin/coreutils/cat",
+  "full_log": "type=SYSCALL msg=audit(1796180421.091:15476): arch=c000003e syscall=257 success=yes exit=3 a0=ffffffffffffff9c a1=7ffe410ce3b0 a2=80000 a3=0 items=1 ppid=8206 pid=8207 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=pt"
+}
+```
+
+**Known false positive (found 2026-12-04):** between 2026-12-02 and 2026-12-04 this rule fired 758 times for
+`/usr/bin/ps` (plus 20 for systemd/systemctl and 2 for Wazuh itself) against 3 genuine `cat` reads. `ps` touches
+`/proc/1/environ` while listing processes; the access is denied (`exit=-13`) but still matches. At level 12 these
+alerts also reach CASEFILE (threshold 7). Tuning is tracked separately.

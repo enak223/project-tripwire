@@ -60,4 +60,39 @@ taken on ubuntuai with `date -u` right after the SSH session closed, and the ale
 `alerts.json` in the Wazuh manager container, which also runs on ubuntuai. Both timestamps therefore
 come from the same clock. Caveats: ubuntuai's clock was drifting (chrony reported 67,736 ppm and a
 0.56 s backward step was observed), so sub-second figures carry about ±0.6 s of noise, and the finish
-time is recorded slightly after the command really finished, which biases the figure upward.
+time is recorded slightly after the command really finished, which biases the figure slightly downward
+(the true time-to-detect is a little longer than the figure shown).
+
+---
+
+## Captured alert (real)
+
+Extracted on 2026-12-04 from the Wazuh manager's alert log (`/var/ossec/logs/alerts/`), trimmed to the
+fields a reviewer needs; `full_log` is cut at 240 characters. Earlier "Alert Sample" sections in this record
+are hand-written summaries, not captured output.
+
+**Rule 101009**
+
+```json
+{
+  "timestamp": "2026-12-02T01:16:15.409+0000",
+  "rule": {
+    "id": "101009",
+    "level": 11,
+    "description": "Tripwire [T1543.003]: Systemd service file created or modified by systemctl — possible persistence",
+    "mitre": [
+      "T1543.003"
+    ]
+  },
+  "agent": {
+    "id": "003",
+    "name": "ubuntu-webserver"
+  },
+  "location": "/var/log/audit/audit.log",
+  "exe": "/usr/bin/systemctl",
+  "full_log": "type=SYSCALL msg=audit(1796174177.434:46087): arch=c000003e syscall=88 success=yes exit=0 a0=583f1a87e520 a1=583f1a87ecf0 a2=0 a3=0 items=3 ppid=37914 pid=37915 auid=4294967295 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=pts"
+}
+```
+
+Captured when the test service was enabled (`systemctl`, syscall 88 = symlink). `auid=4294967295` means no
+login ID was attached to that session.
