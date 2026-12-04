@@ -65,6 +65,20 @@ and the Wazuh alert time both come from ubuntuai's clock.
 | Run | Command (Kali) | Suricata detection (UTC) | Wazuh alert (UTC) | Time-to-detect |
 |---|---|---|---|---|
 | 2026-12-02 | `sudo nmap -n -sS -T4 192.168.248.139` | 04:01:32.433 | 04:01:37.941 | 5.5 s |
+| 2026-12-04 | `sudo nmap -n -sS -p 1-200 -T4 192.168.248.139` | 14:40:03.938 | 14:40:04.742 | **0.8 s** |
 
 Alert: signature_id 1000101, "TRIPWIRE portscan - TCP SYN burst from single source (T1046)",
 src_ip 192.168.248.130. Slower than auditd rules, likely because eve.json (~970 MB) has never been rotated.
+
+**Follow-up 2026-12-04:** the slowness had two causes, both fixed.
+1. Suricata wrote its `stats` counters into eve.json every 8 s. Each record had 516 fields, over Wazuh's
+   `analysisd.decoder_order_size` of 256, so every one raised "Too many fields for JSON decoder"
+   (4,992 of the last 5,000 `ossec.log` lines). The eve-log `stats` type was commented out in
+   `suricata.yaml`; the global stats section and `stats.log` still work.
+2. eve.json (1.2 GB) and stats.log (549 MB) had never been rotated: Ubuntu's suricata 8.0.8 package ships
+   no logrotate rule. Added `/etc/logrotate.d/suricata` (daily, keep 7, compress, `su suricata suricata`,
+   `create 0664 suricata suricata`, SIGHUP via `/run/suricata.pid`). The Wazuh manager reads eve.json
+   through a bind mount of the whole folder, so rename-and-create rotation is safe.
+
+Re-measured after the first rotation: **0.8 s**, and the alert came from the newly created eve.json,
+which also proves Wazuh follows the file across rotations.
