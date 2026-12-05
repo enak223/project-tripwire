@@ -1,5 +1,6 @@
 # Validates the Tripwire ruleset on every push and pull request that touches it.
-# Job 1 runs fast static checks (scripts/validate_rules.py).
+# Job 1 runs static checks: scripts/validate_rules.py, the ATT&CK ID check against MITRE's
+# STIX data, and confirms the generated coverage files (coverage/) are up to date.
 # Job 2 loads the rules and decoders into a real Wazuh 4.12 manager and runs its own
 # config test (wazuh-analysisd -t), the same check used before every live restart.
 name: Validate rules
@@ -9,7 +10,8 @@ on:
     paths:
       - "wazuh/**"
       - "rules/**"
-      - "scripts/validate_rules.py"
+      - "scripts/**"
+      - "coverage/**"
       - ".github/workflows/validate-rules.yml"
   pull_request:
   workflow_dispatch:
@@ -28,6 +30,12 @@ jobs:
           python-version: "3.12"
       - run: pip install pyyaml
       - run: python scripts/validate_rules.py
+      - name: ATT&CK IDs, names and tactics match MITRE's data (v18.1)
+        run: python scripts/check_attack_ids.py
+      - name: Coverage files are up to date
+        run: |
+          python scripts/generate_navigator.py --check
+          python scripts/coverage_report.py --check
 
   wazuh-config-test:
     name: Wazuh 4.12 config test
