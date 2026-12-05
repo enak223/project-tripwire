@@ -23,7 +23,7 @@
 -w /var/spool/cron/crontabs -p wa -k tripwire_cron
 -a always,exit -F arch=b64 -S execve -F exe=/usr/bin/crontab -k tripwire_cron
 
-# T1543.003 — Systemd Service Persistence
+# T1543.002 — Systemd Service Persistence
 -w /etc/systemd/system -p wa -k tripwire_systemd_service
 -w /usr/lib/systemd/system -p wa -k tripwire_systemd_service
 

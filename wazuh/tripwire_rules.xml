@@ -118,20 +118,20 @@
     <group>credential_access,brute_force,</group>
   </rule>
 
-  <!-- T1543.003 — Persistence: Systemd Service (base) -->
+  <!-- T1543.002 — Persistence: Systemd Service (base) -->
   <rule id="101008" level="0" noalert="1">
     <if_sid>80700</if_sid>
     <field name="audit.key">tripwire_systemd_service</field>
     <description>Tripwire base: systemd service file change detected</description>
   </rule>
 
-  <!-- T1543.003 — Persistence: Systemd Service -->
+  <!-- T1543.002 — Persistence: Systemd Service -->
   <rule id="101009" level="11">
     <if_sid>101008</if_sid>
     <field name="audit.command" negate="yes">systemd|snapd|apt|dpkg|snap|update</field>
-    <description>Tripwire [T1543.003]: Systemd service file created or modified by $(audit.command) — possible persistence</description>
+    <description>Tripwire [T1543.002]: Systemd service file created or modified by $(audit.command) — possible persistence</description>
     <mitre>
-      <id>T1543.003</id>
+      <id>T1543.002</id>
     </mitre>
     <group>persistence,systemd_service,</group>
   </rule>
