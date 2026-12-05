@@ -107,3 +107,16 @@ are hand-written summaries, not captured output.
 ```
 
 This capture is from the 2026-12-02 re-validation, run from ubuntuai (192.168.248.20) rather than Kali.
+
+---
+
+## Cleanup
+
+**Left behind by the test:** nothing on the target from Hydra itself (failed logins only). Setup added a UFW rule
+`allow 22/tcp`, which is kept on purpose because SSH is used for lab access. If CASEFILE's approved block-IP
+response ran, Kali (192.168.248.130) could remain blocked.
+
+**Cleanup command:** only if Kali is blocked: remove the matching `iptables` rule.
+
+**Checked on ubuntu-webserver, 2026-12-04:** `sudo iptables -S | grep -c 192.168.248.130` → `0`, and the same for `nft list ruleset` → `0` (Kali is not
+blocked). `ufw status` shows `22/tcp ALLOW` (intended).

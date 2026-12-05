@@ -90,3 +90,19 @@ are hand-written summaries, not captured output.
 ```
 
 Captured during CASEFILE testing on 2026-12-02 (user `casefile-test`), the same rule path as the ART test.
+
+---
+
+## Cleanup
+
+**Left behind by the test:** one local account and its private group per run.
+
+**Cleanup command:** `sudo userdel <name>` (add `-r` if the account got a home directory)
+
+**Cleanup gap found 2026-12-04:** three June accounts, `tripwire-test`, `tripwire-test2` and `tripwire-test4`
+(UID 1003–1005), still existed. Before removal they were checked: all locked (`passwd -S` → `L` since 2026-06-19),
+no extra groups or sudoers entries, no home directory, no owned files or processes, and no logins (`last`).
+They were removed with `sudo userdel`.
+
+**Checked on ubuntu-webserver, 2026-12-04:** `getent passwd | grep -E '^(tripwire|butter|evil_user)'` → none; `getent group` with the same pattern →
+none.

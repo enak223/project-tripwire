@@ -103,3 +103,12 @@ are hand-written summaries, not captured output.
   "full_log": "type=SYSCALL msg=audit(1796223168.145:39470): arch=c000003e syscall=257 success=yes exit=3 a0=ffffffffffffff9c a1=5dbb5020f260 a2=241 a3=1b6 items=1 ppid=15639 pid=15640 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 s"
 }
 ```
+
+---
+
+## Cleanup
+
+**Left behind by the test:** an empty `~/.bash_history` for the test user. Cleared history cannot be restored, so
+run this test only on an account whose history you don't need.
+
+**Cleanup command:** none possible or needed.

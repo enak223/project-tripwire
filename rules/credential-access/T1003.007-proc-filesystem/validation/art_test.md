@@ -110,3 +110,11 @@ are hand-written summaries, not captured output.
 `/usr/bin/ps` (plus 20 for systemd/systemctl and 2 for Wazuh itself) against 3 genuine `cat` reads. `ps` touches
 `/proc/1/environ` while listing processes; the access is denied (`exit=-13`) but still matches. At level 12 these
 alerts also reach CASEFILE (threshold 7). Tuning is tracked separately.
+
+---
+
+## Cleanup
+
+**Left behind by the test:** nothing. `sudo cat /proc/1/environ > /dev/null` only reads a file.
+
+**Cleanup command:** none needed.

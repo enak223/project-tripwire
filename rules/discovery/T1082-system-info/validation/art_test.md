@@ -89,3 +89,11 @@ are hand-written summaries, not captured output.
   "full_log": "type=SYSCALL msg=audit(1796321399.904:12126): arch=c000003e syscall=59 success=yes exit=0 a0=5d1fd11a1a80 a1=5d1fd11b7d70 a2=5d1fd1273e90 a3=20 items=2 ppid=5315 pid=8468 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 "
 }
 ```
+
+---
+
+## Cleanup
+
+**Left behind by the test:** nothing. `uname`, `id`, `whoami` and `hostname` only read system information.
+
+**Cleanup command:** none needed.

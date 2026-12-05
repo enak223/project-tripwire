@@ -99,3 +99,11 @@ are hand-written summaries, not captured output.
   "full_log": "{\"timestamp\":\"2026-12-04T10:28:30.618030-0500\",\"flow_id\":1809997245972952,\"in_iface\":\"ens37\",\"event_type\":\"alert\",\"src_ip\":\"192.168.248.130\",\"src_port\":58469,\"dest_ip\":\"192.168.248.139\",\"dest_port\":111,\"proto\":\"TCP\",\"ip_v\":4,\"pkt_src\":\"wire"
 }
 ```
+
+---
+
+## Cleanup
+
+**Left behind by the test:** nothing on the target. An Nmap scan only sends packets.
+
+**Cleanup command:** none needed.

@@ -105,3 +105,12 @@ are hand-written summaries, not captured output.
 ```
 
 The time-to-detect test from the re-validation above (`ttd-101011-a`).
+
+---
+
+## Cleanup
+
+**Left behind by the test:** a cached sudo credential for the test user's terminal, which expires on its own (15 minutes by
+default).
+
+**Cleanup command:** `sudo -k` drops it right away.

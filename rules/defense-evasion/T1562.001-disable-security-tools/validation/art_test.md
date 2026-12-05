@@ -136,3 +136,14 @@ are hand-written summaries, not captured output.
   "full_log": "Dec 03 18:15:20 u-webserver sudo[8623]: u-webserver : TTY=/dev/pts/1 ; PWD=/home/u-webserver ; USER=root ; COMMAND=/usr/bin/systemctl stop fail2ban-ttd-101015.service"
 }
 ```
+
+---
+
+## Cleanup
+
+**Left behind by the test:** a stopped Wazuh agent, which means no telemetry from ubuntu-webserver until it is started again.
+
+**Cleanup command:** `sudo systemctl start wazuh-agent`
+
+**Checked on ubuntu-webserver, 2026-12-04:** `systemctl is-active wazuh-agent` → `active`. The 2026-12-02 Layer 2 test used a unit that does not exist
+(`auditd-tripwire-test`), so nothing was stopped.

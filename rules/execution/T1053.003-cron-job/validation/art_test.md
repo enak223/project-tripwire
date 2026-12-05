@@ -90,3 +90,15 @@ are hand-written summaries, not captured output.
   "full_log": "Dec 02 14:32:42 u-webserver crontab[15295]: (u-webserver) REPLACE (u-webserver)"
 }
 ```
+
+---
+
+## Cleanup
+
+**Left behind by the test:** one crontab line per run (`tripwire-test` to `tripwire-test4`, `tripwire-ttd`).
+
+**Cleanup command:** `crontab -l | grep -v tripwire | crontab -` (for each user that ran the test)
+
+**Checked on ubuntu-webserver, 2026-12-04:** `sudo crontab -l -u root | grep -i tripwire` and the same for `u-webserver` → none;
+`sudo grep -rl -i tripwire /etc/cron* /var/spool/cron` → none; `ls -la /tmp | grep -iE 'tripwire|butter'` → none.
+The June leftovers described above were removed on 2026-12-02.

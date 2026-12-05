@@ -96,3 +96,14 @@ are hand-written summaries, not captured output.
 
 Captured when the test service was enabled (`systemctl`, syscall 88 = symlink). `auid=4294967295` means no
 login ID was attached to that session.
+
+---
+
+## Cleanup
+
+**Left behind by the test:** a unit file in `/etc/systemd/system/` per run (`tripwire-test.service`,
+`tripwire-ttd.service`).
+
+**Cleanup command:** `sudo rm /etc/systemd/system/<name>.service && sudo systemctl daemon-reload`
+
+**Checked on ubuntu-webserver, 2026-12-04:** `ls /etc/systemd/system/ | grep -i tripwire` → none; `systemctl list-units --all | grep -i tripwire` → none.
