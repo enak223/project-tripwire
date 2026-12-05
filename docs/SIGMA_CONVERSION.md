@@ -91,7 +91,11 @@ It compiles to `stats count … | search event_count >= 8` in SPL and `sequence 
 ## Field names and log sources
 
 - Use the **Sigma taxonomy** log sources (`product: linux` with `service: auditd`, `syslog` or `sshd`;
-  `product: suricata`). The field mappings in `sigma/backends/` are keyed on them.
+  `product: suricata`; `product: windows` with a Sysmon category such as `registry_set`). The field
+  mappings in `sigma/backends/` are keyed on them.
+- Windows rules use **Sysmon's own field names** (`Image`, `TargetObject`), as SigmaHQ rules do, not Wazuh's
+  `win.eventdata.*` names. Each backend's own Windows pipeline maps them, and Tripwire's pipeline adds the
+  Sysmon channel and event code. A new Sysmon category needs one more `add_condition` entry in each file.
 - Use the field names the raw log has (`type`, `key`, `exe`, `comm` for auditd; `program`, `message` for
   syslog). The backends translate them: for example `exe` becomes `process.executable` for Elastic, and
   `program` becomes `process` for Splunk. A field the mapping doesn't know passes through unchanged, so
@@ -115,7 +119,7 @@ python3 scripts/compile_sigma.py --check   # what CI runs
 ## Adding a target
 
 1. Install the backend and add a row to `TARGETS` in `scripts/compile_sigma.py`
-   (output folder, file extension, backend class, pipeline file).
+   (output folder, file extension, backend class, the backend's built-in Windows pipeline, pipeline file).
 2. If the official backend has no pipeline for Linux auditd/syslog, add one in `sigma/backends/`, keyed on
    `logsource` like the existing two.
 3. Run the compiler, review a few queries by hand, add the package to the CI `pip install` line, and commit

@@ -1,6 +1,10 @@
-# pySigma processing pipeline: Tripwire's Linux and Suricata Sigma rules -> Splunk SPL.
+# pySigma processing pipeline: Tripwire's Linux, Suricata and Windows Sigma rules -> Splunk SPL.
 # Neither pySigma-backend-splunk pipeline covers Linux auditd/syslog, so this adds the
 # sourcetype for each log source and renames the few fields whose Splunk name differs.
+# Windows rules first go through the backend's own splunk_windows_pipeline (applied by
+# scripts/compile_sigma.py); it maps Windows services to a source but not Sysmon categories,
+# so the Sysmon source and event code are added here. Sysmon field names (Image,
+# TargetObject) are used as-is, as the Splunk Add-on for Sysmon extracts them.
 # Assumes the Splunk Add-on for Unix and Linux (linux:audit, syslog, linux_secure) and the
 # Splunk TA for Suricata (suricata). Adjust index/sourcetype names to your deployment.
 name: Tripwire - Splunk (Unix/Linux add-on + Suricata TA)
@@ -41,6 +45,17 @@ transformations:
     rule_conditions:
       - type: logsource
         product: suricata
+
+  # Sysmon event 13 (registry value set). Assumes the Splunk Add-on for Sysmon (XmlWinEventLog).
+  - id: sysmon_registry_set_source
+    type: add_condition
+    conditions:
+      source: XmlWinEventLog:Microsoft-Windows-Sysmon/Operational
+      EventCode: 13
+    rule_conditions:
+      - type: logsource
+        product: windows
+        category: registry_set
 
   # syslog-style sources: the program name is extracted as "process"
   - id: linux_program_field

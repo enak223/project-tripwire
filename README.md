@@ -38,6 +38,7 @@ Not a rule dump. A detection engineering portfolio.
 | T1053.003 | Scheduled Task/Job: Cron | Execution / Persistence | 101005 | 10 | ~0.6 s | 🟢 High | ✅ Validated |
 | T1110.001 | Brute Force: Password Guessing (SSH) | Credential Access | 101006 / 101007 | 14 | ~1 s | 🟢 High | ✅ Validated |
 | T1543.002 | Create/Modify System Process: Systemd Service | Persistence | 101009 | 11 | ~0.9 s | 🟢 High | ✅ Validated |
+| T1547.001 | Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder | Persistence | 101021 | 10 | not measured¹ | 🟡 Medium | ✅ Validated (Windows, Sysmon) |
 | T1562.001 | Impair Defenses: Disable or Modify Tools | Defense Evasion | 101010 / 101015 | 14 | ≤ 8 s / ~1.7 s | 🟢 High / 🟡 Medium | ✅ Validated |
 | T1046 | Network Service Discovery | Discovery | 86601 + Suricata sid 1000101 | 10 | ~0.8 s | 🟡 Medium | ✅ Validated |
 | T1082 | System Information Discovery | Discovery | 101014 | 5 | ~0.1 s | 🟡 Medium | ✅ Validated |
@@ -45,6 +46,8 @@ Not a rule dump. A detection engineering portfolio.
 
 Time-to-detect is measured from the attack finishing to the Wazuh alert, on a single clock (both taken
 on ubuntuai), with about ±0.6 s of noise. T1046 is measured from Suricata's detection to the Wazuh alert.
+¹ Windows rules: the Windows 11 VM has no time sync, so its clock can't be compared with the manager's yet. The
+alert arrived within the 5 s the test waited; a single-clock figure will be added once the VM's clock is synced.
 
 **Confidence** (scored 2026-12-04 from each rule's validation record and false-positive history):
 - 🟢 **High**: real captured alert, measured time-to-detect, and no open false-positive issue (or one fixed and re-tested).
@@ -268,10 +271,10 @@ project-tripwire/
 │
 ├── sigma/
 │   ├── README.md                              # How the Sigma rules are compiled
-│   ├── backends/                              # Field mappings: Splunk add-ons, Elastic ECS (Filebeat)
+│   ├── backends/                              # Field mappings: Splunk add-ons, Elastic ECS (Filebeat, Sysmon)
 │   └── compiled/                              # splunk/*.spl, elastic-lucene/*.lucene, elastic-eql/*.eql (generated)
 │
-├── rules/                                     # 10 rules · 6 tactics · all ✅ ART-validated
+├── rules/                                     # 11 techniques · 6 tactics · all ✅ ART-validated
 │   ├── credential-access/
 │   │   ├── T1003.007-proc-filesystem/
 │   │   └── T1110.001-brute-force/
@@ -285,7 +288,8 @@ project-tripwire/
 │   │   └── T1053.003-cron-job/
 │   ├── persistence/
 │   │   ├── T1136.001-local-account/
-│   │   └── T1543.002-systemd-service/
+│   │   ├── T1543.002-systemd-service/
+│   │   └── T1547.001-registry-run-keys/       # Windows (Sysmon event 13)
 │   └── privilege-escalation/
 │       └── T1548.003-sudo-caching/
 │
@@ -595,6 +599,7 @@ rate, but it removes host protections (Memory Integrity, Credential Guard), so t
 | v0.4 | Real captured alert samples for every rule; cleanup step in every validation record | ✅ Complete |
 | v0.4 | ATT&CK Navigator heatmap (auto-generated) | ✅ Complete |
 | v0.5 | 25 rules across all 14 ATT&CK Enterprise tactics | 🔲 Planned |
+| v0.5 | Windows detections on Sysmon, batch 1: T1547.001 ✅ · T1003.001 · T1070.001 · T1105 | 🔄 In progress |
 | v0.5 | Coverage matrix markdown report | ✅ Complete |
 | v1.0 | Sigma → Splunk SPL conversion pipeline | ✅ Complete |
 | v1.0 | Sigma → Elastic EQL conversion pipeline (plus Lucene) | ✅ Complete |

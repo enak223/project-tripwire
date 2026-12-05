@@ -139,6 +139,19 @@
       ]
     },
     {
+      "techniqueID": "T1547.001",
+      "score": 2,
+      "color": "#ffca28",
+      "comment": "Wazuh rules: 101021 (level 10). Confidence: Medium. Captured live alert from an Atomic Red Team test (2026-12-05), but time-to-detect is not yet measured on a single clock (the Windows 11 VM has no time sync), and the benign-writer list comes from one day of the workstation's history.",
+      "enabled": true,
+      "links": [
+        {
+          "label": "Rule folder",
+          "url": "https://github.com/enak223/project-tripwire/tree/main/rules/persistence/T1547.001-registry-run-keys"
+        }
+      ]
+    },
+    {
       "techniqueID": "T1548.003",
       "score": 1,
       "color": "#ef5350",
@@ -173,6 +186,10 @@
     },
     {
       "techniqueID": "T1543",
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1547",
       "showSubtechniques": true
     },
     {

@@ -15,16 +15,21 @@ The files in `compiled/` are generated: edit the Sigma rule or a backend mapping
 ## Why custom mappings (`backends/`)
 
 The official backends ship field mappings (processing pipelines) for Windows, Sysmon, Zeek and a few
-cloud sources, but none for **Linux auditd or syslog**, which nine of Tripwire's ten rules use. Without
-a mapping the queries would search Sigma's generic field names, which no real index has. The two
-pipelines here are small and readable:
+cloud sources, but none for **Linux auditd or syslog**, which most of Tripwire's rules use. Without
+a mapping the queries would search Sigma's generic field names, which no real index has. Windows rules
+use the backend's own pipeline first (`splunk_windows_pipeline` for Splunk, `ecs_windows` for Elastic,
+applied by `scripts/compile_sigma.py`); the two pipelines here then add what those leave out. Both are
+small and readable:
 
 - **Splunk** (`splunk_tripwire.yml`): adds the sourcetype per log source, assuming the Splunk Add-on for
   Unix and Linux (`linux:audit`, `syslog`, `linux_secure`) and the Suricata TA (`suricata`), and renames
-  `program` → `process` and `src_ip` → `src`.
+  `program` → `process` and `src_ip` → `src`. For Sysmon registry events it adds
+  `source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=13` (Splunk Add-on for Sysmon).
 - **Elastic** (`elastic_ecs_tripwire.yml`): maps to Elastic Common Schema names as produced by the Filebeat
   auditd, system and suricata modules, e.g. `exe` → `process.executable`, `comm` → `process.name`,
-  `key` → `auditd.log.key`, `src_ip` → `source.ip`, `alert.signature` → `rule.name`.
+  `key` → `auditd.log.key`, `src_ip` → `source.ip`, `alert.signature` → `rule.name`. For Sysmon registry
+  events it adds `winlog.channel` and `event.code: 13`; `ecs_windows` already maps `TargetObject` →
+  `registry.path` and `Image` → `process.executable`.
 
 Index names, sourcetypes and ingest pipelines differ between deployments; adjust the mappings, not the
 compiled output.

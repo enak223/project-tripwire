@@ -2,7 +2,8 @@
 """Validates every Sigma rule and compiles it to Splunk SPL, Elastic Lucene and Elastic EQL.
 
   rules/<tactic>/<technique>/sigma_rule.yml      source (one rule, or a rule + correlation)
-  sigma/backends/*.yml                           field mappings (pySigma processing pipelines)
+  sigma/backends/*.yml                           field mappings (pySigma processing pipelines), applied after
+                                                 each backend's own Windows pipeline
   sigma/compiled/<target>/<technique>.<ext>      output, generated: do not edit by hand
 
 Validation uses pySigma's own validators, with ATT&CK tags checked against ATT&CK v18.1
@@ -18,6 +19,8 @@ import sys
 
 from sigma.backends.elasticsearch import EqlBackend, LuceneBackend
 from sigma.backends.splunk import SplunkBackend
+from sigma.pipelines.elasticsearch import ecs_windows
+from sigma.pipelines.splunk import splunk_windows_pipeline
 from sigma.collection import SigmaCollection
 from sigma.data import mitre_attack
 from sigma.processing.pipeline import ProcessingPipeline
@@ -33,15 +36,17 @@ COMPILED = ROOT / "sigma" / "compiled"
 SKIP_VALIDATORS = {"d3_fendtag", "duplicate_filename"}
 
 
-def pipeline(name):
-    return ProcessingPipeline.from_yaml((BACKENDS / name).read_text(encoding="utf-8"))
+def pipeline(builtin, name):
+    """The backend's own Windows pipeline (Sysmon field names, Windows log sources), then Tripwire's
+    file. Both only touch rules whose logsource matches, so Linux rules compile as before."""
+    return builtin() + ProcessingPipeline.from_yaml((BACKENDS / name).read_text(encoding="utf-8"))
 
 
 TARGETS = [
-    # (output folder, file extension, backend class, pipeline file)
-    ("splunk", "spl", SplunkBackend, "splunk_tripwire.yml"),
-    ("elastic-lucene", "lucene", LuceneBackend, "elastic_ecs_tripwire.yml"),
-    ("elastic-eql", "eql", EqlBackend, "elastic_ecs_tripwire.yml"),
+    # (output folder, file extension, backend class, built-in Windows pipeline, Tripwire pipeline file)
+    ("splunk", "spl", SplunkBackend, splunk_windows_pipeline, "splunk_tripwire.yml"),
+    ("elastic-lucene", "lucene", LuceneBackend, ecs_windows, "elastic_ecs_tripwire.yml"),
+    ("elastic-eql", "eql", EqlBackend, ecs_windows, "elastic_ecs_tripwire.yml"),
 ]
 
 args = sys.argv[1:]
@@ -66,9 +71,9 @@ if not problems:
     for f in files:
         technique = f.parent.name
         text = f.read_text(encoding="utf-8")
-        for folder, ext, backend_cls, pipe in TARGETS:
+        for folder, ext, backend_cls, builtin, pipe in TARGETS:
             try:
-                queries = backend_cls(processing_pipeline=pipeline(pipe)).convert(SigmaCollection.from_yaml(text))
+                queries = backend_cls(processing_pipeline=pipeline(builtin, pipe)).convert(SigmaCollection.from_yaml(text))
             except Exception as e:  # report every failing conversion, not just the first
                 problems.append(f"{f.relative_to(ROOT)} -> {folder}: {e}")
                 continue

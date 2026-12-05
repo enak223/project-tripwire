@@ -1,0 +1,56 @@
+{
+  "timestamp": "2026-12-05T19:59:24.726+0000",
+  "rule": {
+    "id": "101021",
+    "level": 10,
+    "description": "Tripwire [T1547.001]: Registry Run key set by C:\\\\WINDOWS\\\\system32\\\\reg.exe — HKU\\\\S-1-5-21-<redacted>-1001\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\Atomic Red Team",
+    "mitre": {
+      "id": [
+        "T1547.001"
+      ],
+      "tactic": [
+        "Persistence",
+        "Privilege Escalation"
+      ],
+      "technique": [
+        "Registry Run Keys / Startup Folder"
+      ]
+    },
+    "groups": [
+      "tripwire",
+      "persistence",
+      "registry_run_keys"
+    ]
+  },
+  "agent": {
+    "id": "002",
+    "name": "win11-workstation",
+    "ip": "192.168.248.129"
+  },
+  "decoder": {
+    "name": "windows_eventchannel"
+  },
+  "location": "EventChannel",
+  "data": {
+    "win": {
+      "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "eventID": "13",
+        "systemTime": "2026-12-05T19:59:26.9628132Z",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "WIN11-LAB"
+      },
+      "eventdata": {
+        "ruleName": "T1060,RunKey",
+        "eventType": "SetValue",
+        "utcTime": "2026-12-05 19:59:26.960",
+        "processGuid": "{9de10a90-6d1e-6b14-9203-000000002b00}",
+        "processId": "2900",
+        "image": "C:\\\\WINDOWS\\\\system32\\\\reg.exe",
+        "targetObject": "HKU\\\\S-1-5-21-<redacted>-1001\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\Atomic Red Team",
+        "details": "C:\\\\Path\\\\AtomicRedTeam.exe",
+        "user": "WIN11-LAB\\\\labadmin"
+      }
+    }
+  }
+}

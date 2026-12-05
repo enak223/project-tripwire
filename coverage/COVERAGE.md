@@ -5,7 +5,7 @@ The same data drives two ATT&CK Navigator layers: [`tripwire_navigator.json`](tr
 (ATT&CK v18.1, the IDs Tripwire and Wazuh use) and [`tripwire_navigator_v20.json`](tripwire_navigator_v20.json)
 (current ATT&CK, for the public Navigator). [**View the heatmap in ATT&CK Navigator**](https://mitre-attack.github.io/attack-navigator/#layerURL=https%3A%2F%2Fraw.githubusercontent.com%2Fenak223%2Fproject-tripwire%2Fmain%2Fcoverage%2Ftripwire_navigator_v20.json)
 
-**10 techniques · 12 detection rules · 6 of 14 Enterprise tactics (ATT&CK v18.1)** · 🟢 5 High · 🟡 4 Medium · 🔴 1 Low
+**11 techniques · 13 detection rules · 6 of 14 Enterprise tactics (ATT&CK v18.1)** · 🟢 5 High · 🟡 5 Medium · 🔴 1 Low
 
 Each technique is listed under the tactic folder it lives in. Confidence is the best score among its rules;
 the per-rule scores and reasons are in each RUNBOOK.md.
@@ -22,6 +22,7 @@ the per-rule scores and reasons are in each RUNBOOK.md.
 |---|---|---|---|
 | [T1136.001](../rules/persistence/T1136.001-local-account) | Create Account: Local Account | 101002 (10) | 🟢 High |
 | [T1543.002](../rules/persistence/T1543.002-systemd-service) | Create/Modify System Process: Systemd Service | 101009 (11) | 🟢 High |
+| [T1547.001](../rules/persistence/T1547.001-registry-run-keys) | Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder | 101021 (10) | 🟡 Medium |
 
 ## Privilege Escalation
 

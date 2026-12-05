@@ -1,0 +1,51 @@
+title: Registry Run Key Value Set
+id: 9b33d8a6-e7de-5170-ae83-e6d938b15e9b
+status: test
+description: >
+  Detects a value being written under a Run, RunOnce, RunOnceEx, RunServices or
+  RunServicesOnce key (HKLM or a user hive). Programs listed there start at every
+  logon, which makes these keys one of the most common persistence methods on Windows.
+  RunNotification is left out on purpose: it holds notification state, not programs
+  to launch. Three writers seen on the lab workstation are filtered by exact program
+  path and exact key (Microsoft Edge, OneDrive, and the VMware Tools installer).
+references:
+  - https://attack.mitre.org/techniques/T1547/001/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1547.001/T1547.001.md
+  - https://github.com/enak223/project-tripwire
+author: Eliezer Fuentes
+date: 2026/12/05
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1547.001
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection:
+    TargetObject|contains:
+      - '\CurrentVersion\Run\'
+      - '\CurrentVersion\RunOnce\'
+      - '\CurrentVersion\RunOnceEx\'
+      - '\CurrentVersion\RunServices\'
+      - '\CurrentVersion\RunServicesOnce\'
+  filter_edge:
+    Image|startswith: 'C:\Program Files (x86)\Microsoft\Edge\Application\'
+    TargetObject|contains:
+      - '\CurrentVersion\Run\MicrosoftEdgeAutoLaunch_'
+      - '\CurrentVersion\RunOnce\msedge_cleanup_{'
+  filter_onedrive:
+    Image|startswith: 'C:\Users\'
+    Image|contains: '\AppData\Local\Microsoft\OneDrive\'
+    TargetObject|contains:
+      - '\CurrentVersion\Run\OneDrive'
+      - '\CurrentVersion\RunOnce\Uninstall '
+      - '\CurrentVersion\RunOnce\Delete Cached '
+  filter_vmware_tools:
+    Image: 'C:\Windows\System32\MsiExec.exe'
+    TargetObject: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\VMware User Process'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Software installers and updaters that register a program to start at logon (review the writer and the value data)
+  - Users adding startup programs through an application's own settings
+level: high

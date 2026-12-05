@@ -1,7 +1,11 @@
-# pySigma processing pipeline: Tripwire's Linux and Suricata Sigma rules -> Elastic (ECS).
+# pySigma processing pipeline: Tripwire's Linux, Suricata and Windows Sigma rules -> Elastic (ECS).
 # pySigma-backend-elasticsearch ships ECS pipelines for Windows, Zeek, Kubernetes and macOS,
 # but none for Linux auditd/syslog. Field names below follow the Filebeat auditd, system
 # and suricata modules (ECS). Adjust to your ingest pipeline if it differs.
+# Windows rules first go through the backend's own ecs_windows pipeline (applied by
+# scripts/compile_sigma.py), which maps Sysmon fields to ECS (TargetObject -> registry.path,
+# Image -> process.executable). It does not add the Sysmon channel or event code for
+# categories, so they are added here (Winlogbeat Sysmon module field names).
 name: Tripwire - Elastic ECS (Filebeat auditd/system/suricata)
 priority: 30
 transformations:
@@ -46,3 +50,14 @@ transformations:
     rule_conditions:
       - type: logsource
         product: suricata
+
+  # Sysmon event 13 (registry value set)
+  - id: sysmon_registry_set_source
+    type: add_condition
+    conditions:
+      winlog.channel: Microsoft-Windows-Sysmon/Operational
+      event.code: "13"
+    rule_conditions:
+      - type: logsource
+        product: windows
+        category: registry_set

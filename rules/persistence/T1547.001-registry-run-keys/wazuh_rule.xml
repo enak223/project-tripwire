@@ -1,0 +1,50 @@
+<!-- Tripwire Rule: T1547.001 — Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder -->
+<!-- Rule IDs: 101021 (alert), 101022-101024 (known-benign writers, level 3) | Level: 10 | Tactic: Persistence -->
+<!-- Validated: Yes | Platform: Windows (win11-workstation 192.168.248.129) -->
+<!-- Sysmon event 13 (registry value set), SwiftOnSecurity config; decoded by Wazuh's built-in EventChannel decoder -->
+
+<group name="tripwire,">
+
+  <!-- T1547.001 — Persistence: Registry Run Keys (Windows, Sysmon event 13) -->
+  <!-- Children of stock 92300 (any Run-key value set) and 92302 (set with reg.exe), because first match
+       wins: a reg.exe event ends at 92302 (level 6) and never reaches a sibling of it. Windows paths in
+       eventchannel fields carry doubled backslashes, so \\\\ in pcre2 matches one path separator.
+       Only the Run, RunOnce, RunOnceEx, RunServices and RunServicesOnce keys count (stock 92300 also
+       matches RunNotification, which is not persistence). -->
+  <rule id="101021" level="10">
+    <if_sid>92300,92302</if_sid>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\\\CurrentVersion\\\\(Run|RunOnce|RunOnceEx|RunServices|RunServicesOnce)\\\\</field>
+    <description>Tripwire [T1547.001]: Registry Run key set by $(win.eventdata.image) — $(win.eventdata.targetObject)</description>
+    <mitre>
+      <id>T1547.001</id>
+    </mitre>
+    <group>persistence,registry_run_keys,</group>
+  </rule>
+
+  <!-- Known-benign Run-key writers seen on win11-workstation (2026-12-05), matched on the exact program
+       path AND the exact key, never on the program name alone. Level 3: kept, but below CASEFILE. -->
+  <rule id="101022" level="3">
+    <if_sid>101021</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)^C:\\\\Program Files \(x86\)\\\\Microsoft\\\\Edge\\\\Application\\\\(msedge\.exe|[\d.]+\\\\Installer\\\\setup\.exe)$</field>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\\\CurrentVersion\\\\(Run\\\\MicrosoftEdgeAutoLaunch_[0-9A-F]+|RunOnce\\\\msedge_cleanup_\{[0-9A-F-]+\})$</field>
+    <description>Tripwire [T1547.001]: Microsoft Edge auto-launch / cleanup Run key — expected</description>
+    <group>persistence,registry_run_keys,tuning,</group>
+  </rule>
+
+  <rule id="101023" level="3">
+    <if_sid>101021</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)^C:\\\\Users\\\\[^\\]+\\\\AppData\\\\Local\\\\Microsoft\\\\OneDrive\\\\(OneDrive\.exe|(Update|StandaloneUpdater)\\\\OneDriveSetup\.exe)$</field>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\\\CurrentVersion\\\\(Run\\\\OneDrive|RunOnce\\\\(Uninstall [\d.]+|Delete Cached (Standalone )?Update Binary))$</field>
+    <description>Tripwire [T1547.001]: OneDrive startup / updater Run key — expected</description>
+    <group>persistence,registry_run_keys,tuning,</group>
+  </rule>
+
+  <rule id="101024" level="3">
+    <if_sid>101021</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)^C:\\\\Windows\\\\System32\\\\MsiExec\.exe$</field>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)^HKLM\\\\SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\VMware User Process$</field>
+    <description>Tripwire [T1547.001]: VMware Tools installer Run key — expected</description>
+    <group>persistence,registry_run_keys,tuning,</group>
+  </rule>
+
+</group>
