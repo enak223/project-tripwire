@@ -1,0 +1,55 @@
+# Validates the Tripwire ruleset on every push and pull request that touches it.
+# Job 1 runs fast static checks (scripts/validate_rules.py).
+# Job 2 loads the rules and decoders into a real Wazuh 4.12 manager and runs its own
+# config test (wazuh-analysisd -t), the same check used before every live restart.
+name: Validate rules
+
+on:
+  push:
+    paths:
+      - "wazuh/**"
+      - "rules/**"
+      - "scripts/validate_rules.py"
+      - ".github/workflows/validate-rules.yml"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    name: Static checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - run: python scripts/validate_rules.py
+
+  wazuh-config-test:
+    name: Wazuh 4.12 config test
+    needs: static-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Wazuh manager 4.12.0
+        run: |
+          curl -fsSL https://packages.wazuh.com/key/GPG-KEY-WAZUH \
+            | sudo gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import
+          sudo chmod 644 /usr/share/keyrings/wazuh.gpg
+          echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" \
+            | sudo tee /etc/apt/sources.list.d/wazuh.list
+          sudo apt-get update -q
+          sudo apt-get install -y -q wazuh-manager=4.12.0-1
+
+      - name: Load Tripwire rules and decoders
+        run: |
+          sudo install -o wazuh -g wazuh -m 660 wazuh/tripwire_rules.xml /var/ossec/etc/rules/tripwire_rules.xml
+          sudo install -o wazuh -g wazuh -m 660 wazuh/decoders/tripwire_decoders.xml /var/ossec/etc/decoders/tripwire_decoders.xml
+
+      - name: wazuh-analysisd -t
+        run: sudo /var/ossec/bin/wazuh-analysisd -t
