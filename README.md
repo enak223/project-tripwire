@@ -33,7 +33,7 @@ Not a rule dump. A detection engineering portfolio.
 | T1136.001 | Create Account: Local Account | Persistence | 101002 | 10 | ~1.2 s | 🟢 High | ✅ Validated |
 | T1070.003 | Indicator Removal: Clear Command History | Defense Evasion | 101004 | 9 | ~0.5 s | 🟡 Medium | ✅ Validated (incl. negative test) |
 | T1053.003 | Scheduled Task/Job: Cron | Execution / Persistence | 101005 | 10 | ~0.6 s | 🟢 High | ✅ Validated |
-| T1110.001 | Brute Force: Password Guessing (SSH) | Credential Access | 101006 / 101007 | 14 | ~1 s | 🟢 High / 🔴 Low | ✅ 101006 validated · 101007 not re-tested |
+| T1110.001 | Brute Force: Password Guessing (SSH) | Credential Access | 101006 / 101007 | 14 | ~1 s | 🟢 High | ✅ Validated |
 | T1543.003 | Create/Modify System Process: Systemd Service | Persistence | 101009 | 11 | ~0.9 s | 🟢 High | ✅ Validated |
 | T1562.001 | Impair Defenses: Disable or Modify Tools | Defense Evasion | 101010 / 101015 | 14 | ≤ 8 s / ~1.7 s | 🟢 High / 🟡 Medium | ✅ Validated |
 | T1046 | Network Service Discovery | Discovery | 86601 + Suricata sid 1000101 | 10 | ~0.8 s | 🟡 Medium | ✅ Validated |

@@ -77,6 +77,81 @@ time is recorded slightly after the command really finished, which biases the fi
 
 ---
 
+## Re-validation 2026-12-04 — 101007 (valid user)
+
+**Rule:** 101007 (level 14)
+
+**Result:** ✅ Detected after repair. Fired on the 8th failed password, about **1 s** after it was logged.
+
+**What was broken:** 101007 was a child of stock rule **5720**, which never fired. A current OpenSSH
+`Failed password` line first matches 5716 and then its more specific child **5760**, so the alert is
+recorded as 5760. 5720 counts only events that end as 5716, so it never reaches its 8 failures. The stock
+brute-force rule that does fire is **5763** (8 × 5760 from the same source in 120 s).
+
+**Pre-fix run (02:29 UTC, 2026-12-05):** 10 wrong passwords for `u-webserver` with Hydra from Kali produced
+9 × 5760 and **5763** (level 10), but no 101007.
+
+**Fix:** `<if_sid>5720,5763</if_sid>`. 5720 is kept in case an older log format ever produces it.
+`wazuh-analysisd -t` passed before the manager restart.
+
+**Post-fix run:**
+
+    hydra -l u-webserver -P /tmp/wrong.txt ssh://192.168.248.139 -t 4    # 10 wrong passwords, from Kali
+
+| Run (UTC) | Attack (Kali clock) | Triggering attempt (webserver journal) | Alert (manager) | Time-to-detect |
+|---|---|---|---|---|
+| 2026-12-05 | 02:32:28.358 → 02:32:37.405 | 02:32:34 (8th failure) | 02:32:35.086 (101007) | ~1 s |
+
+The alert fired while Hydra was still running. This run used three clocks (Kali, ubuntu-webserver, ubuntuai)
+and the journal time has one-second precision, so the figure is approximate; the 101006 run above is the
+single-clock measurement.
+
+**Captured alert:**
+
+```json
+{
+  "timestamp": "2026-12-05T02:32:35.086+0000",
+  "agent": {
+    "id": "003",
+    "name": "ubuntu-webserver",
+    "ip": "192.168.31.133"
+  },
+  "data": {
+    "srcip": "192.168.248.130",
+    "srcport": "51326",
+    "dstuser": "u-webserver"
+  },
+  "location": "journald",
+  "rule": {
+    "id": "101007",
+    "level": 14,
+    "description": "Tripwire [T1110.001]: SSH brute force — valid user from 192.168.248.130",
+    "mitre": {
+      "id": [
+        "T1110.001"
+      ],
+      "tactic": [
+        "Credential Access"
+      ],
+      "technique": [
+        "Password Guessing"
+      ]
+    },
+    "groups": [
+      "tripwiretripwire",
+      "credential_access",
+      "brute_force"
+    ]
+  },
+  "full_log": "Dec 05 02:32:34 u-webserver sshd-session[23160]: Failed password for u-webserver from 192.168.248.130 port 51326 ssh2"
+}
+```
+
+The `groups` value `tripwiretripwire` is a separate finding: the outer `<group name="tripwire">` lacks the
+trailing comma Wazuh expects, so it is joined to the inner `tripwire,…` list.
+
+---
+
 ## Captured alert (real)
 
 Extracted on 2026-12-04 from the Wazuh manager's alert log (`/var/ossec/logs/alerts/`), trimmed to the

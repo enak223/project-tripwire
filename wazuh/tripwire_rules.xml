@@ -109,7 +109,8 @@
 
   <!-- T1110.001 — Credential Access: SSH Brute Force (valid user) -->
   <rule id="101007" level="14">
-    <if_sid>5720</if_sid>
+    <!-- 5763 = stock brute force over 5760 ("Failed password"); 5720 counts only 5716 events and no longer fires on current OpenSSH logs (found 2026-12-04) -->
+    <if_sid>5720,5763</if_sid>
     <description>Tripwire [T1110.001]: SSH brute force — valid user from $(srcip)</description>
     <mitre>
       <id>T1110.001</id>

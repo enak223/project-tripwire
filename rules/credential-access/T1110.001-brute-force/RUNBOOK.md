@@ -3,7 +3,7 @@
 **Level:** 14 (Critical) | **Tactic:** Credential Access
 **Platform:** Linux | **Log Source:** Syslog/Journald -> Wazuh
 
-**Confidence:** 🟢 High (101006) / 🔴 Low (101007). 101006 (non-existent user) was repaired and re-validated on 2026-12-02 with a captured alert (~1 s). 101007 (valid user) got the same fix but has not been tested live since.
+**Confidence:** 🟢 High. 101006 (non-existent user) was re-validated on 2026-12-02 (~1 s, single clock). 101007 (valid user) was repaired on 2026-12-04 (it now follows stock rule 5763) and fired live on the 8th failed password, about 1 s after it was logged; both have captured alerts.
 
 ---
 
