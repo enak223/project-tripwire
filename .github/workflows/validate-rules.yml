@@ -1,6 +1,7 @@
 # Validates the Tripwire ruleset on every push and pull request that touches it.
 # Job 1 runs static checks: scripts/validate_rules.py, the ATT&CK ID check against MITRE's
-# STIX data, and confirms the generated coverage files (coverage/) are up to date.
+# STIX data, validates the Sigma rules and confirms the generated files (coverage/,
+# sigma/compiled/) are up to date.
 # Job 2 loads the rules and decoders into a real Wazuh 4.12 manager and runs its own
 # config test (wazuh-analysisd -t), the same check used before every live restart.
 name: Validate rules
@@ -12,6 +13,7 @@ on:
       - "rules/**"
       - "scripts/**"
       - "coverage/**"
+      - "sigma/**"
       - ".github/workflows/validate-rules.yml"
   pull_request:
   workflow_dispatch:
@@ -28,10 +30,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pyyaml
+      - run: pip install pyyaml pysigma==2.4.0 pysigma-backend-splunk==3.0.1 pysigma-backend-elasticsearch==2.2.0
       - run: python scripts/validate_rules.py
       - name: ATT&CK IDs, names and tactics match MITRE's data (v18.1)
         run: python scripts/check_attack_ids.py
+      - name: Sigma rules valid and compiled queries (Splunk, Elastic) up to date
+        run: python scripts/compile_sigma.py --check
       - name: Coverage files are up to date
         run: |
           python scripts/generate_navigator.py --check
