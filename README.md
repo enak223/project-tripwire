@@ -24,6 +24,8 @@ It answers three questions for every detection:
 
 Not a rule dump. A detection engineering portfolio.
 
+📚 **Guides:** [how a rule is written](docs/RULE_WRITING.md) · [how levels are chosen](docs/WAZUH_RULE_LEVELS.md) · [how it is validated](docs/ART_TESTING.md) · [how the Sigma rule is compiled](docs/SIGMA_CONVERSION.md)
+
 ---
 
 ## ✅ Detection Coverage (v0.3 — re-validated 2026-12-02)
@@ -248,6 +250,13 @@ project-tripwire/
 │   ├── tripwire_navigator.json                # ATT&CK Navigator layer (generated)
 │   ├── tripwire_navigator_v20.json            # Same layer on current ATT&CK, for the public Navigator
 │   └── COVERAGE.md                            # Coverage matrix by tactic (generated)
+│
+├── docs/                                     # Guides: rule writing, rule levels, ART testing, Sigma
+│   ├── README.md
+│   ├── RULE_WRITING.md
+│   ├── WAZUH_RULE_LEVELS.md
+│   ├── ART_TESTING.md
+│   └── SIGMA_CONVERSION.md
 │
 ├── sigma/
 │   ├── README.md                              # How the Sigma rules are compiled
