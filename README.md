@@ -463,6 +463,16 @@ Ubuntu 26.04 also ships Rust coreutils and sudo-rs; both still produce the field
 └──────────────────────────────────────────────────────────────┘
 ```
 
+
+### Timekeeping caveat
+The Windows 11 host (AMD Ryzen 7 7800X3D) runs Virtualization-Based Security, so VMware Workstation runs every VM
+in its user-level monitor mode on top of Hyper-V (`Monitor Mode: ULM` in each `vmware.log`, checked 2026-12-05).
+In this mode the Linux guests' clocks run about 6.8% fast: VMware reports the timer (TSC) at 4,199.9 MHz, and chrony
+corrects the difference continuously (67,750 ppm on ubuntuai). The guests still use the `tsc` clocksource and chrony
+keeps them close to NTP (6 µs off when checked), so time-to-detect figures are taken on a single clock (ubuntuai) and carry
+about ±0.6 s of noise. VMware Tools periodic time sync is also enabled on ubuntuai. Turning off VBS would likely fix the
+rate, but it removes host protections (Memory Integrity, Credential Guard), so the lab keeps VBS on and documents the drift.
+
 ---
 
 ## 🔐 Security Notes
