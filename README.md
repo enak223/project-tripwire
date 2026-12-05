@@ -8,6 +8,7 @@
 [![Stack](https://img.shields.io/badge/Stack-Wazuh%20%7C%20Sigma%20%7C%20Atomic%20Red%20Team%20%7C%20MITRE%20ATT%26CK-blue?style=flat-square)](https://github.com/enak223)
 [![Rules](https://img.shields.io/badge/Rules-10%20Validated-orange?style=flat-square)](https://github.com/enak223/project-tripwire/tree/main/rules)
 [![License](https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square)](https://github.com/enak223/project-tripwire/blob/main/LICENSE)
+[![Validate rules](https://github.com/enak223/project-tripwire/actions/workflows/validate-rules.yml/badge.svg)](https://github.com/enak223/project-tripwire/actions/workflows/validate-rules.yml)
 
 ---
 
@@ -183,8 +184,19 @@ Atomic Red Team test selected (MITRE technique)
 ### 🔧 Wazuh Decoder Library
 
 - Custom decoders for log formats not natively parsed by Wazuh (Sysmon XML, custom auditd fields)
-- Decoder validation scripts confirm field extraction before rule deployment
+- Decoders are loaded by Wazuh's own config test in CI on every push (see Continuous Validation below); field extraction is confirmed with `wazuh-logtest` during each rule's validation
 - Decoders designed to be additive — no modification of Wazuh default decoders
+
+### ✅ Continuous Validation (CI)
+
+- GitHub Actions workflow (`.github/workflows/validate-rules.yml`) runs on every push or pull request that touches the rules
+- **Static checks** (`scripts/validate_rules.py`): well-formed XML, unique rule IDs inside the reserved 101000–101999 range,
+  outer group names ending in a comma, each per-technique `wazuh_rule.xml` identical to the master `wazuh/tripwire_rules.xml`,
+  valid `alert_sample.json` and `sigma_rule.yml` in every technique folder
+- **Wazuh config test**: installs Wazuh manager 4.12.0, loads the rules and decoders, and runs `wazuh-analysisd -t`, the same
+  check run on the live manager before every restart
+- Catches the classes of bugs found by hand in December 2026: a missing group comma, per-rule copies drifting from the
+  master file, and a stale alert sample naming the wrong rule
 
 ---
 
@@ -195,6 +207,12 @@ project-tripwire/
 ├── LICENSE
 ├── CASE_STUDY_butter.md                       # Persistence-artifact investigation (being revised)
 ├── .gitignore
+│
+├── .github/workflows/
+│   └── validate-rules.yml                     # CI: static checks + Wazuh 4.12 config test
+│
+├── scripts/
+│   └── validate_rules.py                      # Static ruleset checks (run by CI, or locally)
 │
 ├── rules/                                     # 10 rules · 6 tactics · all ✅ ART-validated
 │   ├── credential-access/
@@ -501,14 +519,14 @@ rate, but it removes host protections (Memory Integrity, Credential Guard), so t
 | v0.2 | Wazuh CDB list updated with custom Tripwire keys | ✅ Complete |
 | v0.3 | 10 rules across 6 tactics — all ART validated | ✅ Complete |
 | v0.3.1 | Re-validation: time-to-detect for all 10 rules; 5 broken detections fixed; Suricata restored | ✅ Complete |
-| v0.4 | Real captured alert samples for every rule; cleanup step in every validation record | 🔲 Planned |
+| v0.4 | Real captured alert samples for every rule; cleanup step in every validation record | ✅ Complete |
 | v0.4 | ATT&CK Navigator heatmap (auto-generated) | 🔲 Planned |
 | v0.5 | 25 rules across all 12 ATT&CK tactics | 🔲 Planned |
 | v0.5 | Coverage matrix markdown report | 🔲 Planned |
 | v1.0 | Sigma → Splunk SPL conversion pipeline | 🔲 Planned |
 | v1.0 | Sigma → Elastic EQL conversion pipeline | 🔲 Planned |
 | v1.1 | Tripwire + GhostNet unified alert dashboard | 🔲 Planned |
-| v1.2 | CI pipeline — auto-validate rule XML on push | 🔲 Planned |
+| v1.2 | CI pipeline — auto-validate rule XML on push | ✅ Complete |
 
 ---
 

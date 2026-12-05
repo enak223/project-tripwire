@@ -1,24 +1,17 @@
 {
+  "timestamp": "2026-12-03T18:14:06.606+0000",
   "rule": {
-    "id": "5402",
+    "id": "101011",
     "level": 3,
-    "description": "Successful sudo to ROOT executed.",
-    "mitre": {
-      "id": ["T1548.003"],
-      "tactic": ["Privilege Escalation", "Defense Evasion"],
-      "technique": ["Sudo and Sudo Caching"]
-    },
-    "groups": ["syslog", "sudo"]
+    "description": "Tripwire [T1548.003]: Sudo to root executed — /usr/bin/echo ttd-101011-a",
+    "mitre": [
+      "T1548.003"
+    ]
   },
   "agent": {
-    "name": "ubuntu-webserver",
-    "ip": "192.168.248.139"
+    "id": "003",
+    "name": "ubuntu-webserver"
   },
-  "data": {
-    "srcuser": "u-webserver",
-    "dstuser": "root",
-    "command": "/usr/bin/id",
-    "tty": "/dev/pts/0",
-    "pwd": "/home/u-webserver"
-  }
+  "location": "journald",
+  "full_log": "Dec 03 18:14:09 u-webserver sudo[8561]: u-webserver : TTY=/dev/pts/1 ; PWD=/home/u-webserver ; USER=root ; COMMAND=/usr/bin/echo ttd-101011-a"
 }
