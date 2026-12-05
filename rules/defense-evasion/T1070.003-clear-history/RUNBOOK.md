@@ -2,6 +2,8 @@
 **Rule ID:** 101004 | **Level:** 9 (High) | **Tactic:** Defense Evasion
 **Platform:** Linux | **Log Source:** Auditd -> Wazuh
 
+**Confidence:** 🟡 Medium. Detects wipes (~0.5 s) and passes the negative test on normal shell exits, but a known false positive remains: bash trimming a history file past `HISTFILESIZE` looks like a truncation.
+
 ---
 
 ## Alert Summary

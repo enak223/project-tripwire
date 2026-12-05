@@ -3,6 +3,8 @@
 **Level:** 14 (Critical) | **Tactic:** Credential Access
 **Platform:** Linux | **Log Source:** Syslog/Journald -> Wazuh
 
+**Confidence:** 🟢 High (101006) / 🔴 Low (101007). 101006 (non-existent user) was repaired and re-validated on 2026-12-02 with a captured alert (~1 s). 101007 (valid user) got the same fix but has not been tested live since.
+
 ---
 
 ## Alert Summary

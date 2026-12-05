@@ -1,7 +1,9 @@
 # RUNBOOK: T1562.001 — Impair Defenses: Disable or Modify Tools
-**Rule IDs:** 101010 (agent stop) / 5402 overwrite (sudo disable)
+**Rule IDs:** 101010 (agent stop) / 101015 (sudo disable)
 **Level:** 14 (Critical) | **Tactic:** Defense Evasion
 **Platform:** Linux | **Log Source:** Wazuh internal + Syslog/Journald
+
+**Confidence:** 🟢 High (101010) / 🟡 Medium (101015). 101010 (agent stopped) has a captured alert and fires within ~8 s. 101015 (security tool stopped via sudo) was tested offline against 8 commands and live only against non-existent units (~1.7 s). It cannot see `sudo systemctl stop wazuh-agent` itself, because that log line races the agent's shutdown, so 101010 covers that case.
 
 ---
 
@@ -18,15 +20,16 @@ Fires when the Wazuh manager detects that the ubuntu-webserver agent has
 sent a stop signal (ossec: Agent stopped). This is the most direct detection
 — the agent itself reports it is shutting down before going offline.
 
-### Layer 2: Sudo Security Tool Disable (Rule 5402 overwrite)
-Fires when sudo is used to run systemctl stop/disable/mask against a
-security service. Implemented via overwrite="yes" on built-in rule 5402
-because Wazuh child rules in custom files cannot chain from built-in
-parent rules due to file load order constraints (confirmed Wazuh 4.12 behavior).
+### Layer 2: Sudo Security Tool Disable (Rule 101015)
+Fires when sudo is used to run `systemctl stop|disable|mask` (or `service … stop`)
+against auditd, wazuh, ossec, fail2ban or apparmor. 101015 is a normal child of
+stock rule 5402 using a `pcre2` regex, ordered before 101011 because the first
+matching child wins. It replaced a 5402 `overwrite="yes"` that never matched
+(removed in commit b99110d).
 
 ## What Triggered It
 - Layer 1: ossec internal message "Agent stopped: ubuntu-webserver"
-- Layer 2: Sudo log showing COMMAND=.*systemctl stop/disable auditd|wazuh
+- Layer 2: Sudo log line whose COMMAND stops, disables or masks a security service
 
 ## False Positive Scenarios
 - Authorized maintenance stopping services for upgrades

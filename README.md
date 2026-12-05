@@ -27,21 +27,28 @@ Not a rule dump. A detection engineering portfolio.
 
 ## ✅ Detection Coverage (v0.3 — re-validated 2026-12-02)
 
-| Technique | Name | Tactic | Rule ID | Level | Time-to-Detect | Status |
-|-----------|------|--------|---------|-------|----------------|--------|
-| T1003.007 | OS Credential Dumping: /proc Filesystem | Credential Access | 101001 | 12 | ~0.4–1.5 s | ✅ Validated |
-| T1136.001 | Create Account: Local Account | Persistence | 101002 | 10 | ~1.2 s | ✅ Validated |
-| T1070.003 | Indicator Removal: Clear Command History | Defense Evasion | 101004 | 9 | ~0.5 s | ✅ Validated (incl. negative test) |
-| T1053.003 | Scheduled Task/Job: Cron | Execution / Persistence | 101005 | 10 | ~0.6 s | ✅ Validated |
-| T1110.001 | Brute Force: Password Guessing (SSH) | Credential Access | 101006 / 101007 | 14 | ~1 s | ✅ Validated |
-| T1543.003 | Create/Modify System Process: Systemd Service | Persistence | 101009 | 11 | ~0.9 s | ✅ Validated |
-| T1562.001 | Impair Defenses: Disable or Modify Tools | Defense Evasion | 101010 / 101015 | 14 | ≤ 8 s / ~6 s* | ✅ Validated |
-| T1046 | Network Service Discovery | Discovery | 86601 + Suricata sid 1000101 | 10 | ~5.5 s | ✅ Validated |
-| T1082 | System Information Discovery | Discovery | 101014 | 5 | ~0.1 s | ✅ Validated |
-| T1548.003 | Abuse Elevation Control: Sudo and Sudo Caching | Privilege Escalation | 101011 | 3 | ~6 s* | ✅ Validated |
+| Technique | Name | Tactic | Rule ID | Level | Time-to-Detect | Confidence | Status |
+|-----------|------|--------|---------|-------|----------------|------------|--------|
+| T1003.007 | OS Credential Dumping: /proc Filesystem | Credential Access | 101001 | 12 | ~0.4–1.5 s | 🟡 Medium | ✅ Validated |
+| T1136.001 | Create Account: Local Account | Persistence | 101002 | 10 | ~1.2 s | 🟢 High | ✅ Validated |
+| T1070.003 | Indicator Removal: Clear Command History | Defense Evasion | 101004 | 9 | ~0.5 s | 🟡 Medium | ✅ Validated (incl. negative test) |
+| T1053.003 | Scheduled Task/Job: Cron | Execution / Persistence | 101005 | 10 | ~0.6 s | 🟢 High | ✅ Validated |
+| T1110.001 | Brute Force: Password Guessing (SSH) | Credential Access | 101006 / 101007 | 14 | ~1 s | 🟢 High / 🔴 Low | ✅ 101006 validated · 101007 not re-tested |
+| T1543.003 | Create/Modify System Process: Systemd Service | Persistence | 101009 | 11 | ~0.9 s | 🟢 High | ✅ Validated |
+| T1562.001 | Impair Defenses: Disable or Modify Tools | Defense Evasion | 101010 / 101015 | 14 | ≤ 8 s / ~1.7 s | 🟢 High / 🟡 Medium | ✅ Validated |
+| T1046 | Network Service Discovery | Discovery | 86601 + Suricata sid 1000101 | 10 | ~0.8 s | 🟡 Medium | ✅ Validated |
+| T1082 | System Information Discovery | Discovery | 101014 | 5 | ~0.1 s | 🟡 Medium | ✅ Validated |
+| T1548.003 | Abuse Elevation Control: Sudo and Sudo Caching | Privilege Escalation | 101011 | 3 | ~0.4 s | 🔴 Low | ✅ Validated (`sudo -l` gap) |
 
 Time-to-detect is measured from the attack finishing to the Wazuh alert, on a single clock (both taken
-on ubuntuai), with about ±0.6 s of noise. \*Measured within 90 s of a manager restart; to be re-measured.
+on ubuntuai), with about ±0.6 s of noise. T1046 is measured from Suricata's detection to the Wazuh alert.
+
+**Confidence** (scored 2026-12-04 from each rule's validation record and false-positive history):
+- 🟢 **High**: real captured alert, measured time-to-detect, and no open false-positive issue (or one fixed and re-tested).
+- 🟡 **Medium**: detects reliably, but has known noise, a narrow scope, or was only re-tested against a stand-in.
+- 🔴 **Low**: not re-tested since its last fix, or misses a variant documented in its own record.
+
+The reason for each score is in the rule's `RUNBOOK.md`.
 Full measurements and the fixes made during re-validation are in each rule's `validation/art_test.md`.
 
 ---
@@ -164,7 +171,7 @@ Atomic Red Team test selected (MITRE technique)
 
 - ATT&CK Navigator JSON heatmap generated from the rule library — shows exactly which techniques are covered
 - Coverage tracked by tactic phase, technique, and sub-technique
-- Confidence scoring per rule: High / Medium / Low based on validation results and false positive rate
+- Confidence scoring per rule: High / Medium / Low based on validation results and false positive rate (see the Confidence column in the coverage table)
 - Updated via `scripts/generate_navigator.py`
 
 ### 📋 Analyst Runbooks

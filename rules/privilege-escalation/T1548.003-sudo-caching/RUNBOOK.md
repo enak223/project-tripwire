@@ -3,6 +3,8 @@
 **Tactic:** Privilege Escalation / Defense Evasion
 **Platform:** Linux | **Log Source:** Syslog/Journald -> Wazuh
 
+**Confidence:** 🔴 Low. Detects sudo-to-root commands (~0.4 s after the 2026-12-02 repair), but misses `sudo -l` (no syslog entry), a gap documented in the validation record. Level 3 by design: sudo is routine on its own.
+
 ---
 
 ## Alert Summary

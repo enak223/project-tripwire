@@ -2,6 +2,8 @@
 **Rule ID:** 101005 | **Level:** 10 (High) | **Tactic:** Execution / Persistence
 **Platform:** Linux | **Log Source:** Syslog/Journald -> Wazuh
 
+**Confidence:** 🟢 High. Captured alert, ~0.6 s, and no open false-positive issue. Legitimate crontab edits also alert, which is the intended behavior.
+
 ---
 
 ## Alert Summary

@@ -2,6 +2,8 @@
 **Rule ID:** 86601 (overwrite) | **Level:** 10 (High) | **Tactic:** Discovery
 **Platform:** Linux | **Log Source:** Suricata -> Wazuh (GhostNet integration)
 
+**Confidence:** 🟡 Medium. Detects SYN scans (~0.8 s after the 2026-12-04 log fixes), but it is noisy during a scan: sid 1000101 can alert every 10 s per source. The Emerging Threats Nmap signatures are throttled to one per source per 10 minutes. Depends on Suricata (GhostNet), which had silently broken once before 2026-12-02.
+
 ---
 
 ## Alert Summary

@@ -3,6 +3,8 @@
 **Level:** 11 (High) | **Tactic:** Persistence
 **Platform:** Linux | **Log Source:** Auditd -> Wazuh
 
+**Confidence:** 🟢 High. Captured alert, ~0.9 s, and no open false-positive issue.
+
 ---
 
 ## Alert Summary

@@ -71,8 +71,12 @@ using `type="pcre2"`, ordered before 101011 (first match wins). Tested offline a
 | Run (UTC) | Command | Command finished | Alert | Time-to-detect |
 |---|---|---|---|---|
 | 2026-12-02 | `sudo systemctl stop auditd-tripwire-test` (non-existent unit, nothing stopped) | 14:46:28.636 | 14:46:35.035 (101015) | 6.4 s* |
+| 2026-12-03 | `sudo systemctl stop fail2ban-ttd-101015.service` (non-existent unit, nothing stopped) | 18:15:20.582 | 18:15:22.290 (101015) | **1.7 s** |
 
-\* Measured within 90 s of a manager restart; both test alerts arrived in one batch. To be re-measured.
+\* Measured within 90 s of a manager restart; both test alerts arrived in one batch. Re-measured on
+2026-12-03 with the manager running quietly for about 40 minutes: 1.7 s. The re-measurement was also taken
+after removing a duplicate log source on ubuntu-webserver (the agent read both journald and
+`/var/log/auth.log`), so it reflects one copy of each event, read from journald.
 
 ### How it was measured
 Single clock: the attack was launched from ubuntuai (192.168.248.20) over SSH, the finish time was

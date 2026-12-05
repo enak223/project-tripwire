@@ -2,6 +2,8 @@
 **Rule ID:** 101001 | **Level:** 12 (Critical) | **Tactic:** Credential Access
 **Platform:** Linux | **Log Source:** Auditd → Wazuh
 
+**Confidence:** 🟡 Medium. Detects reliably (captured alert, ~0.4–1.5 s) and the 2026-12-04 false-positive tuning was logtest-verified. Scope is narrow by design: only `/proc/1/environ`, and only from login sessions (auditd `auid>=1000`), so a compromised service with no login session, or a read of another process's `environ`, is not covered. The auditd rule was also missing after a reboot until 2026-12-02.
+
 ---
 
 ## Alert Summary

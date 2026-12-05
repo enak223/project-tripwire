@@ -2,6 +2,8 @@
 **Rule ID:** 101002 | **Level:** 10 (High) | **Tactic:** Persistence
 **Platform:** Linux | **Log Source:** Syslog/Journald → Wazuh
 
+**Confidence:** 🟢 High. Captured alert, ~1.2 s, and no open false-positive issue.
+
 ---
 
 ## Alert Summary

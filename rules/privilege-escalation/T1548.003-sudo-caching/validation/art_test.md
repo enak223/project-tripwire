@@ -62,8 +62,12 @@ Note: ubuntu-webserver runs **sudo-rs 0.2.13**. Its log line keeps the classic f
 | Run (UTC) | Command | Command finished | Alert | Time-to-detect |
 |---|---|---|---|---|
 | 2026-12-02 | `sudo id` | 14:46:28.636 | 14:46:35.035 (101011) | 6.4 s* |
+| 2026-12-03 | `sudo /usr/bin/echo ttd-101011-a` | 18:14:06.175 | 18:14:06.606 (101011) | **0.4 s** |
 
-\* Measured within 90 s of a manager restart; both test alerts arrived in one batch. To be re-measured.
+\* Measured within 90 s of a manager restart; both test alerts arrived in one batch. Re-measured on
+2026-12-03 with the manager running quietly for about 40 minutes: 0.4 s. The re-measurement was also taken
+after removing a duplicate log source on ubuntu-webserver (the agent read both journald and
+`/var/log/auth.log`), so it reflects one copy of each event, read from journald.
 
 ### How it was measured
 Single clock: the attack was launched from ubuntuai (192.168.248.20) over SSH, the finish time was

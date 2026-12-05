@@ -3,6 +3,8 @@
 **Level:** 5 (Low-Medium) | **Tactic:** Discovery
 **Platform:** Linux | **Log Source:** Auditd -> Wazuh
 
+**Confidence:** 🟡 Medium. Detects reliably (~0.1 s), but `uname`, `id`, `whoami` and `hostname` are routine admin commands, so false positives are expected by design. That is why the level is 5; value comes from clustering with other alerts.
+
 ---
 
 ## Alert Summary
