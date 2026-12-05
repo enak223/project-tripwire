@@ -21,14 +21,29 @@ in the Wazuh auditd event stream.
 - ubuntu-webserver runs a GNOME desktop which generates background `/proc` reads
   from processes like `ptyxis-agent` and `gsd-housekeeping`. The auditd rule is
   scoped to `/proc/1/environ` specifically to minimize noise.
-- Rule is logtest-confirmed working. Live FP tuning ongoing as desktop processes
-  are baselined.
+- Rule is logtest-confirmed working. Tuned 2026-12-04 with three level-3 child rules
+  (below CASEFILE's level-9 forwarding threshold), each confirmed with `wazuh-logtest`
+  against real captured events:
+  - **101020**: denied reads (`audit.success: no`, EACCES). systemctl and systemd user
+    sessions try to open `/proc/1/environ` and get nothing; 20 such alerts on Dec 2-4.
+  - **101018** / **101019**: reads with no login session (`auid` unset) by `ps` running
+    from `/var/ossec`, or by Wazuh's own binaries. The agent's `wazuh-control` calls
+    `ps -p` (checkpid/pstatus), and `ps` opens `/proc/1/environ` at startup; this caused
+    750 alerts in one burst on Dec 2 before the auditd `auid>=1000` filter existed. The
+    filter now drops these at the source; the rules are a backstop if it is loosened.
+  - `ps` is deliberately **not** excluded by name: `ps eww -p 1` as root prints PID 1's
+    environment, which is this technique. A successful read from a login session
+    (e.g. `sudo cat /proc/1/environ`, auid 1000) still fires 101001 at level 12.
 
 ## False Positive Scenarios
 - `sudo` reading `/proc/self/loginuid` or `/proc/self/fd/*` during privilege escalation
 - `auditctl` reading `/proc/<pid>/status` during rule reload
 - Security monitoring agents inspecting process state
 - Any process reading `/proc/self/*` (its own process info)
+- Desktop session processes (systemctl, systemd --user) attempting `/proc/1/environ`
+  and being denied (EACCES) → handled by child rule 101020 (level 3)
+- Wazuh agent start/stop/status (`wazuh-control` → `ps -p`) → handled at the auditd
+  level by the `auid>=1000` filter, with child rules 101018/101019 as a backstop
 
 ## Triage Steps
 1. Check `audit.command` field — is the process name expected/known?
