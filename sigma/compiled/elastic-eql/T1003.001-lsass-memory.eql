@@ -1,0 +1,2 @@
+any where (process.command_line:"*comsvcs*" and (process.command_line like~ ("*MiniDump*", "*#24*"))) or (process.command_line:"*lsass*" and (process.command_line like~ ("* -ma *", "* -mp *", "* /ma *", "*minidump*", "*sekurlsa*", "*.dmp*")))
+any where file.path:"*.dmp" and (not ((process.executable:"*\\WerFault.exe" and (file.path like~ ("*\\WER\\*", "*\\CrashDumps\\*", "*\\WazuhCrashDumps\\*"))) or (process.executable:"*\\dwm.exe" and file.path:"*\\LiveKernelReports\\*")))

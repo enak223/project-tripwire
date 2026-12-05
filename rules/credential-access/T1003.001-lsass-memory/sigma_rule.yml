@@ -1,0 +1,79 @@
+title: LSASS Memory Dump Command Line
+id: e96b2b7f-956e-58cd-8c4e-01475f773090
+status: test
+description: >
+  Detects a process command line that dumps LSASS memory to steal credentials: the
+  built-in comsvcs.dll MiniDump technique (by name or by its MiniDump ordinal), or a
+  command that names lsass together with a dump option used by procdump, Mimikatz or
+  similar tools. Matches on the command line, so it fires whether or not the dump
+  succeeds; LSA protection or AV may block the dump while the attempt still shows here.
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1003.001/T1003.001.md
+  - https://github.com/enak223/project-tripwire
+author: Eliezer Fuentes
+date: 2026/12/05
+tags:
+  - attack.credential-access
+  - attack.t1003.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  comsvcs_dll:
+    CommandLine|contains: 'comsvcs'
+  comsvcs_dump:
+    CommandLine|contains:
+      - 'MiniDump'
+      - '#24'
+  lsass_tool:
+    CommandLine|contains: 'lsass'
+  lsass_dump_opt:
+    CommandLine|contains:
+      - ' -ma '
+      - ' -mp '
+      - ' /ma '
+      - 'minidump'
+      - 'sekurlsa'
+      - '.dmp'
+  condition: (comsvcs_dll and comsvcs_dump) or (lsass_tool and lsass_dump_opt)
+falsepositives:
+  - Administrators or support tools capturing a crash dump of a process for debugging (review the target process and who ran it)
+level: high
+---
+title: Memory Dump File Created
+id: 1be6784d-e552-57bf-b266-6870711e8e6d
+status: test
+description: >
+  Detects creation of a .dmp file. A process memory dump can hold credentials
+  (for example an LSASS dump), so a new .dmp written outside the normal crash-report
+  paths is worth reviewing. A dump file alone does not say which process was dumped,
+  so this is a medium-severity signal. Windows Error Reporting and the display-manager
+  watchdog are filtered by their exact program and path.
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+  - https://github.com/enak223/project-tripwire
+author: Eliezer Fuentes
+date: 2026/12/05
+tags:
+  - attack.credential-access
+  - attack.t1003.001
+logsource:
+  product: windows
+  category: file_event
+detection:
+  selection:
+    TargetFilename|endswith: '.dmp'
+  filter_wer:
+    Image|endswith: '\WerFault.exe'
+    TargetFilename|contains:
+      - '\WER\'
+      - '\CrashDumps\'
+      - '\WazuhCrashDumps\'
+  filter_dwm:
+    Image|endswith: '\dwm.exe'
+    TargetFilename|contains: '\LiveKernelReports\'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Application crash dumps written by Windows Error Reporting or a debugger
+level: medium

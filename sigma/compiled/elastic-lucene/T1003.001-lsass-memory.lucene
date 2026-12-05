@@ -1,0 +1,2 @@
+(process.command_line:*comsvcs* AND (process.command_line:(*MiniDump* OR *#24*))) OR (process.command_line:*lsass* AND (process.command_line:(*\ \-ma\ * OR *\ \-mp\ * OR *\ \/ma\ * OR *minidump* OR *sekurlsa* OR *.dmp*)))
+file.path:*.dmp AND (NOT ((process.executable:*\\WerFault.exe AND (file.path:(*\\WER\\* OR *\\CrashDumps\\* OR *\\WazuhCrashDumps\\*))) OR (process.executable:*\\dwm.exe AND file.path:*\\LiveKernelReports\\*)))

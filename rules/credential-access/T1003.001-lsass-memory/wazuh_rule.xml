@@ -1,0 +1,64 @@
+<!-- Tripwire Rule: T1003.001 — OS Credential Dumping: LSASS Memory -->
+<!-- Rule IDs: 101025, 101026 (command line, level 12), 101027 (.dmp file, level 10), 101028-101029 (known-benign dump writers, level 3) | Tactic: Credential Access -->
+<!-- Validated: Yes (safe stand-ins) | Platform: Windows (win11-workstation 192.168.248.129) -->
+<!-- Sysmon event 1 (process creation) and event 11 (file creation); no event 10 under the SwiftOnSecurity config -->
+
+<group name="tripwire,">
+
+  <!-- T1003.001 — Credential Access: LSASS Memory (Windows, Sysmon events 1 and 11) -->
+  <!-- Sysmon here logs no event 10 (process access), so stock 92900-series LSASS-access rules never fire.
+       These rules use process creation (event 1, stock base 61603) and file creation (event 11, stock base
+       61613). No stock child of either matches these commands (screened against the 4.12.0 ruleset), so
+       first-match-wins does not hide them. Order matters: 101025 is checked before 101026. -->
+  <rule id="101025" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)comsvcs(\.dll)?\W+(MiniDump|#\+?0*24|#-4294967272)\b</field>
+    <description>Tripwire [T1003.001]: comsvcs.dll MiniDump run by $(win.eventdata.image) — LSASS memory dump attempt: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+    <group>credential_access,lsass_dump,</group>
+  </rule>
+
+  <rule id="101026" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)^(?=.*lsass)(?=.*(\s[-/]m[apm]\b|minidump|sekurlsa|\.dmp\b))</field>
+    <description>Tripwire [T1003.001]: Command line names LSASS with a dump option ($(win.eventdata.image)): $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+    <group>credential_access,lsass_dump,</group>
+  </rule>
+
+  <!-- SwiftOnSecurity's Sysmon config logs every new .dmp file. A dump file alone does not say which
+       process was dumped, so this is level 10, below the command-line rules. -->
+  <rule id="101027" level="10">
+    <if_sid>61613</if_sid>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)\.dmp$</field>
+    <description>Tripwire [T1003.001]: Memory dump file written by $(win.eventdata.image) — $(win.eventdata.targetFilename)</description>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+    <group>credential_access,lsass_dump,</group>
+  </rule>
+
+  <!-- Known-benign dump writers seen on win11-workstation (Sysmon history 2026-06-12 to 2026-12-05), matched
+       on the exact program path AND the folder. A file name containing "lsass" never matches, so an LSASS
+       dump routed through Windows Error Reporting stays at 101027. -->
+  <rule id="101028" level="3">
+    <if_sid>101027</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)^C:\\\\Windows\\\\(System32|SysWOW64)\\\\WerFault\.exe$</field>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)^(C:\\\\ProgramData\\\\Microsoft\\\\Windows\\\\WER\\\\(Temp|ReportQueue|ReportArchive)\\\\|C:\\\\Windows\\\\(System32|SysWOW64)\\\\config\\\\systemprofile\\\\AppData\\\\Local\\\\(CrashDumps|WazuhCrashDumps)\\\\|C:\\\\Users\\\\[^\\]+\\\\AppData\\\\Local\\\\CrashDumps\\\\)(?!.*lsass)</field>
+    <description>Tripwire [T1003.001]: Windows Error Reporting crash dump — expected</description>
+    <group>credential_access,lsass_dump,tuning,</group>
+  </rule>
+
+  <rule id="101029" level="3">
+    <if_sid>101027</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)^C:\\\\Windows\\\\System32\\\\dwm\.exe$</field>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)^C:\\\\Windows\\\\LiveKernelReports\\\\(?!.*lsass)</field>
+    <description>Tripwire [T1003.001]: Live kernel report (display watchdog) — expected</description>
+    <group>credential_access,lsass_dump,tuning,</group>
+  </rule>
+
+</group>

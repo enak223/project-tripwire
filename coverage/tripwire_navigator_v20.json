@@ -22,6 +22,19 @@
   "hideDisabled": false,
   "techniques": [
     {
+      "techniqueID": "T1003.001",
+      "score": 2,
+      "color": "#ffca28",
+      "comment": "Wazuh rules: 101025 (level 12), 101026 (level 12), 101027 (level 10). Confidence: Medium. All four detection rules fired on live events (101025, 101026, 101027), and a truncated comsvcs load correctly produced no alert. But the positive tests used safe stand-ins (a benign command line carrying the pattern, and a text file named `.dmp`), not a real LSASS dump, because the workstation runs LSA protection and Defender. Time-to-detect is not measured on a single clock (the Windows 11 VM has no time sync).",
+      "enabled": true,
+      "links": [
+        {
+          "label": "Rule folder",
+          "url": "https://github.com/enak223/project-tripwire/tree/main/rules/credential-access/T1003.001-lsass-memory"
+        }
+      ]
+    },
+    {
       "techniqueID": "T1003.007",
       "score": 2,
       "color": "#ffca28",

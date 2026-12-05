@@ -1,0 +1,191 @@
+[
+  {
+    "timestamp": "2026-12-05T22:23:21.486+0000",
+    "rule": {
+      "id": "101025",
+      "level": 12,
+      "description": "Tripwire [T1003.001]: comsvcs.dll MiniDump run by C:\\\\Windows\\\\System32\\\\cmd.exe — LSASS memory dump attempt: \\\"C:\\\\WINDOWS\\\\system32\\\\cmd.exe\\\" /c \\\"echo comsvcs.dll, MiniDump 999 C:\\\\temp\\\\notreal.dmp full\\\"",
+      "mitre": {
+        "id": [
+          "T1003.001"
+        ],
+        "tactic": [
+          "Credential Access"
+        ],
+        "technique": [
+          "LSASS Memory"
+        ]
+      },
+      "groups": [
+        "tripwire",
+        "credential_access",
+        "lsass_dump"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "win11-workstation",
+      "ip": "192.168.248.129"
+    },
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "location": "EventChannel",
+    "data": {
+      "win": {
+        "system": {
+          "providerName": "Microsoft-Windows-Sysmon",
+          "eventID": "1",
+          "systemTime": "2026-12-05T22:23:20.4694866Z",
+          "channel": "Microsoft-Windows-Sysmon/Operational",
+          "computer": "WIN11-LAB"
+        },
+        "eventdata": {
+          "utcTime": "2026-12-05 22:23:20.456",
+          "processGuid": "{9de10a90-8ed8-6b14-1604-000000002b00}",
+          "processId": "9172",
+          "image": "C:\\\\Windows\\\\System32\\\\cmd.exe",
+          "fileVersion": "10.0.26100.9549 (WinBuild.160101.0800)",
+          "description": "Windows Command Processor",
+          "product": "Microsoft® Windows® Operating System",
+          "company": "Microsoft Corporation",
+          "originalFileName": "Cmd.Exe",
+          "commandLine": "\\\"C:\\\\WINDOWS\\\\system32\\\\cmd.exe\\\" /c \\\"echo comsvcs.dll, MiniDump 999 C:\\\\temp\\\\notreal.dmp full\\\"",
+          "currentDirectory": "C:\\\\WINDOWS\\\\system32\\\\",
+          "user": "WIN11-LAB\\\\labadmin",
+          "logonGuid": "{9de10a90-3031-6b14-4852-420000000000}",
+          "logonId": "0x425248",
+          "terminalSessionId": "1",
+          "integrityLevel": "High",
+          "hashes": "MD5=040194D8B98280C088C5B435EDA3DD1F,SHA256=15CD209C995B7D3009C91CA40892D5B8F1FB162F3E5F10716642EA278E8E0D7B,IMPHASH=B0F049C014592B156EB1FA857E99CEB9",
+          "parentProcessGuid": "{9de10a90-868d-6b14-e903-000000002b00}",
+          "parentProcessId": "5664",
+          "parentImage": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+          "parentCommandLine": "\\\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\\"",
+          "parentUser": "WIN11-LAB\\\\labadmin"
+        }
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-05T22:25:05.130+0000",
+    "rule": {
+      "id": "101026",
+      "level": 12,
+      "description": "Tripwire [T1003.001]: Command line names LSASS with a dump option (C:\\\\Windows\\\\System32\\\\cmd.exe): \\\"C:\\\\WINDOWS\\\\system32\\\\cmd.exe\\\" /c \\\"echo procdump -ma lsass.exe C:\\\\temp\\\\notreal2.dmp\\\"",
+      "mitre": {
+        "id": [
+          "T1003.001"
+        ],
+        "tactic": [
+          "Credential Access"
+        ],
+        "technique": [
+          "LSASS Memory"
+        ]
+      },
+      "groups": [
+        "tripwire",
+        "credential_access",
+        "lsass_dump"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "win11-workstation",
+      "ip": "192.168.248.129"
+    },
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "location": "EventChannel",
+    "data": {
+      "win": {
+        "system": {
+          "providerName": "Microsoft-Windows-Sysmon",
+          "eventID": "1",
+          "systemTime": "2026-12-05T22:25:07.5528133Z",
+          "channel": "Microsoft-Windows-Sysmon/Operational",
+          "computer": "WIN11-LAB"
+        },
+        "eventdata": {
+          "utcTime": "2026-12-05 22:25:07.544",
+          "processGuid": "{9de10a90-8f43-6b14-1804-000000002b00}",
+          "processId": "2496",
+          "image": "C:\\\\Windows\\\\System32\\\\cmd.exe",
+          "fileVersion": "10.0.26100.9549 (WinBuild.160101.0800)",
+          "description": "Windows Command Processor",
+          "product": "Microsoft® Windows® Operating System",
+          "company": "Microsoft Corporation",
+          "originalFileName": "Cmd.Exe",
+          "commandLine": "\\\"C:\\\\WINDOWS\\\\system32\\\\cmd.exe\\\" /c \\\"echo procdump -ma lsass.exe C:\\\\temp\\\\notreal2.dmp\\\"",
+          "currentDirectory": "C:\\\\WINDOWS\\\\system32\\\\",
+          "user": "WIN11-LAB\\\\labadmin",
+          "logonGuid": "{9de10a90-3031-6b14-4852-420000000000}",
+          "logonId": "0x425248",
+          "terminalSessionId": "1",
+          "integrityLevel": "High",
+          "hashes": "MD5=040194D8B98280C088C5B435EDA3DD1F,SHA256=15CD209C995B7D3009C91CA40892D5B8F1FB162F3E5F10716642EA278E8E0D7B,IMPHASH=B0F049C014592B156EB1FA857E99CEB9",
+          "parentProcessGuid": "{9de10a90-868d-6b14-e903-000000002b00}",
+          "parentProcessId": "5664",
+          "parentImage": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+          "parentCommandLine": "\\\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\\"",
+          "parentUser": "WIN11-LAB\\\\labadmin"
+        }
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-05T22:25:05.171+0000",
+    "rule": {
+      "id": "101027",
+      "level": 10,
+      "description": "Tripwire [T1003.001]: Memory dump file written by C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe — C:\\\\temp\\\\harmless_tripwire_test.dmp",
+      "mitre": {
+        "id": [
+          "T1003.001"
+        ],
+        "tactic": [
+          "Credential Access"
+        ],
+        "technique": [
+          "LSASS Memory"
+        ]
+      },
+      "groups": [
+        "tripwire",
+        "credential_access",
+        "lsass_dump"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "win11-workstation",
+      "ip": "192.168.248.129"
+    },
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "location": "EventChannel",
+    "data": {
+      "win": {
+        "system": {
+          "providerName": "Microsoft-Windows-Sysmon",
+          "eventID": "11",
+          "systemTime": "2026-12-05T22:25:07.6731907Z",
+          "channel": "Microsoft-Windows-Sysmon/Operational",
+          "computer": "WIN11-LAB"
+        },
+        "eventdata": {
+          "utcTime": "2026-12-05 22:25:07.672",
+          "processGuid": "{9de10a90-868d-6b14-e903-000000002b00}",
+          "processId": "5664",
+          "image": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+          "targetFilename": "C:\\\\temp\\\\harmless_tripwire_test.dmp",
+          "creationUtcTime": "2026-12-05 22:25:07.672",
+          "user": "WIN11-LAB\\\\labadmin"
+        }
+      }
+    }
+  }
+]

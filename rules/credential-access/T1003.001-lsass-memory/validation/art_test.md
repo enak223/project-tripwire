@@ -1,0 +1,285 @@
+# ART Validation: T1003.001 — OS Credential Dumping: LSASS Memory
+
+## Test Details
+- **ART Technique:** T1003.001
+- **Executed On:** win11-workstation (192.168.248.129, Wazuh agent 002), Sysmon with the SwiftOnSecurity config
+- **Executed By:** local administrator, PowerShell as Administrator
+- **Date Validated:** 2026-12-05
+
+## Why safe stand-ins were used
+The workstation runs **LSA protection** (`RunAsPPL = 2`) with Microsoft Defender real-time protection,
+behaviour monitoring and tamper protection all on, so a real LSASS dump is blocked here. These rules
+match on the **command line** (events 1) and on **`.dmp` file creation** (event 11), not on the dump
+itself, so they were validated with harmless commands that carry the same indicators without reading
+any process memory:
+- a command line containing the detection pattern, run through `cmd /c echo` (prints text, dumps nothing)
+- a 1 KB text file named `...test.dmp` (a normal file, not a memory image)
+
+This proves the Wazuh rule logic end to end (Sysmon event -> decoded -> alert). The real attack produces
+the same command line and the same `.dmp` event, which is what the rules key on; on this host the dump
+step would additionally be blocked by LSA protection, and that block is itself a useful signal.
+
+## Baseline (before writing the rules)
+Sysmon history on the workstation ran from 2026-06-12 to 2026-12-05. In that window:
+- **No LSASS-dump command lines** (the only `lsass` process-creation event was `lsass.exe` starting at boot).
+- **Four `.dmp` files**, all written by Windows itself:
+
+| Writer | Folder | Handling |
+|---|---|---|
+| `C:\Windows\SysWOW64\WerFault.exe` | `...\systemprofile\AppData\Local\WazuhCrashDumps\` | 101028, level 3 |
+| `C:\Windows\SysWOW64\WerFault.exe` | `C:\ProgramData\Microsoft\Windows\WER\Temp\` | 101028, level 3 |
+| `C:\Windows\System32\WerFault.exe` | `C:\ProgramData\Microsoft\Windows\WER\ReportQueue\` | 101028, level 3 |
+| `C:\Windows\System32\dwm.exe` | `C:\Windows\LiveKernelReports\WATCHDOG\` | 101029, level 3 |
+
+(One of those crash dumps was `wazuh-agent.exe.<pid>.dmp` from 2026-10-23 — the agent crashed once that day; it reports normally now. Noted, not acted on.)
+
+## Commands Executed
+
+    # 101025 — comsvcs MiniDump pattern on the command line (echo only)
+    cmd.exe /c "echo comsvcs.dll, MiniDump 999 C:\temp\notreal.dmp full"
+
+    # 101026 — lsass + a dump option on the command line (echo only)
+    cmd.exe /c "echo procdump -ma lsass.exe C:\temp\notreal2.dmp"
+
+    # 101027 — a new .dmp file (harmless 1 KB text file)
+    Set-Content -Path C:\temp\harmless_tripwire_test.dmp -Value "not a real dump"
+
+## Result
+
+| Test | Rule | Level | Fired |
+|---|---|---|---|
+| comsvcs MiniDump pattern | 101025 | 12 | YES |
+| lsass + dump option | 101026 | 12 | YES |
+| `.dmp` file created | 101027 | 10 | YES |
+| **Negative:** truncated `comsvcs.dll Mi` (no `MiniDump` keyword) | 101025 | — | **No alert (correct)** |
+
+The negative case is a real run: earlier a `rundll32 ... comsvcs.dll Mi` process-creation event was
+logged (the command was cut off before `MiniDump`), and no Tripwire alert fired — the rule requires the
+full `MiniDump` keyword or the `#24` ordinal, so a partial or benign comsvcs load does not trigger it.
+
+## Time-to-Detect
+**Not measured on a single clock.** The commands ran on the Windows 11 VM and the alert times come from
+the Wazuh manager on ubuntuai; the VM has no time sync (local CMOS clock), so the two clocks cannot be
+compared yet. In practice each alert was in `alerts.json` within a second or two of the command.
+
+---
+
+## Captured alerts (real, redacted)
+
+Extracted 2026-12-05 from `/var/ossec/logs/alerts/alerts.json`, trimmed to the fields a reviewer needs.
+**Redacted:** the computer name and account were replaced (`WIN11-LAB`, `labadmin`). Doubled backslashes
+are how Wazuh stores Windows paths in EventChannel fields. All three were raised by the safe stand-ins above.
+
+**Rule 101025 (comsvcs MiniDump command line, level 12)**
+
+```json
+{
+  "timestamp": "2026-12-05T22:23:21.486+0000",
+  "rule": {
+    "id": "101025",
+    "level": 12,
+    "description": "Tripwire [T1003.001]: comsvcs.dll MiniDump run by C:\\\\Windows\\\\System32\\\\cmd.exe — LSASS memory dump attempt: \\\"C:\\\\WINDOWS\\\\system32\\\\cmd.exe\\\" /c \\\"echo comsvcs.dll, MiniDump 999 C:\\\\temp\\\\notreal.dmp full\\\"",
+    "mitre": {
+      "id": [
+        "T1003.001"
+      ],
+      "tactic": [
+        "Credential Access"
+      ],
+      "technique": [
+        "LSASS Memory"
+      ]
+    },
+    "groups": [
+      "tripwire",
+      "credential_access",
+      "lsass_dump"
+    ]
+  },
+  "agent": {
+    "id": "002",
+    "name": "win11-workstation",
+    "ip": "192.168.248.129"
+  },
+  "decoder": {
+    "name": "windows_eventchannel"
+  },
+  "location": "EventChannel",
+  "data": {
+    "win": {
+      "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "eventID": "1",
+        "systemTime": "2026-12-05T22:23:20.4694866Z",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "WIN11-LAB"
+      },
+      "eventdata": {
+        "utcTime": "2026-12-05 22:23:20.456",
+        "processGuid": "{9de10a90-8ed8-6b14-1604-000000002b00}",
+        "processId": "9172",
+        "image": "C:\\\\Windows\\\\System32\\\\cmd.exe",
+        "fileVersion": "10.0.26100.9549 (WinBuild.160101.0800)",
+        "description": "Windows Command Processor",
+        "product": "Microsoft® Windows® Operating System",
+        "company": "Microsoft Corporation",
+        "originalFileName": "Cmd.Exe",
+        "commandLine": "\\\"C:\\\\WINDOWS\\\\system32\\\\cmd.exe\\\" /c \\\"echo comsvcs.dll, MiniDump 999 C:\\\\temp\\\\notreal.dmp full\\\"",
+        "currentDirectory": "C:\\\\WINDOWS\\\\system32\\\\",
+        "user": "WIN11-LAB\\\\labadmin",
+        "logonGuid": "{9de10a90-3031-6b14-4852-420000000000}",
+        "logonId": "0x425248",
+        "terminalSessionId": "1",
+        "integrityLevel": "High",
+        "hashes": "MD5=040194D8B98280C088C5B435EDA3DD1F,SHA256=15CD209C995B7D3009C91CA40892D5B8F1FB162F3E5F10716642EA278E8E0D7B,IMPHASH=B0F049C014592B156EB1FA857E99CEB9",
+        "parentProcessGuid": "{9de10a90-868d-6b14-e903-000000002b00}",
+        "parentProcessId": "5664",
+        "parentImage": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+        "parentCommandLine": "\\\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\\"",
+        "parentUser": "WIN11-LAB\\\\labadmin"
+      }
+    }
+  }
+}
+```
+
+**Rule 101026 (lsass + dump option command line, level 12)**
+
+```json
+{
+  "timestamp": "2026-12-05T22:25:05.130+0000",
+  "rule": {
+    "id": "101026",
+    "level": 12,
+    "description": "Tripwire [T1003.001]: Command line names LSASS with a dump option (C:\\\\Windows\\\\System32\\\\cmd.exe): \\\"C:\\\\WINDOWS\\\\system32\\\\cmd.exe\\\" /c \\\"echo procdump -ma lsass.exe C:\\\\temp\\\\notreal2.dmp\\\"",
+    "mitre": {
+      "id": [
+        "T1003.001"
+      ],
+      "tactic": [
+        "Credential Access"
+      ],
+      "technique": [
+        "LSASS Memory"
+      ]
+    },
+    "groups": [
+      "tripwire",
+      "credential_access",
+      "lsass_dump"
+    ]
+  },
+  "agent": {
+    "id": "002",
+    "name": "win11-workstation",
+    "ip": "192.168.248.129"
+  },
+  "decoder": {
+    "name": "windows_eventchannel"
+  },
+  "location": "EventChannel",
+  "data": {
+    "win": {
+      "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "eventID": "1",
+        "systemTime": "2026-12-05T22:25:07.5528133Z",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "WIN11-LAB"
+      },
+      "eventdata": {
+        "utcTime": "2026-12-05 22:25:07.544",
+        "processGuid": "{9de10a90-8f43-6b14-1804-000000002b00}",
+        "processId": "2496",
+        "image": "C:\\\\Windows\\\\System32\\\\cmd.exe",
+        "fileVersion": "10.0.26100.9549 (WinBuild.160101.0800)",
+        "description": "Windows Command Processor",
+        "product": "Microsoft® Windows® Operating System",
+        "company": "Microsoft Corporation",
+        "originalFileName": "Cmd.Exe",
+        "commandLine": "\\\"C:\\\\WINDOWS\\\\system32\\\\cmd.exe\\\" /c \\\"echo procdump -ma lsass.exe C:\\\\temp\\\\notreal2.dmp\\\"",
+        "currentDirectory": "C:\\\\WINDOWS\\\\system32\\\\",
+        "user": "WIN11-LAB\\\\labadmin",
+        "logonGuid": "{9de10a90-3031-6b14-4852-420000000000}",
+        "logonId": "0x425248",
+        "terminalSessionId": "1",
+        "integrityLevel": "High",
+        "hashes": "MD5=040194D8B98280C088C5B435EDA3DD1F,SHA256=15CD209C995B7D3009C91CA40892D5B8F1FB162F3E5F10716642EA278E8E0D7B,IMPHASH=B0F049C014592B156EB1FA857E99CEB9",
+        "parentProcessGuid": "{9de10a90-868d-6b14-e903-000000002b00}",
+        "parentProcessId": "5664",
+        "parentImage": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+        "parentCommandLine": "\\\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\\"",
+        "parentUser": "WIN11-LAB\\\\labadmin"
+      }
+    }
+  }
+}
+```
+
+**Rule 101027 (.dmp file written, level 10)**
+
+```json
+{
+  "timestamp": "2026-12-05T22:25:05.171+0000",
+  "rule": {
+    "id": "101027",
+    "level": 10,
+    "description": "Tripwire [T1003.001]: Memory dump file written by C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe — C:\\\\temp\\\\harmless_tripwire_test.dmp",
+    "mitre": {
+      "id": [
+        "T1003.001"
+      ],
+      "tactic": [
+        "Credential Access"
+      ],
+      "technique": [
+        "LSASS Memory"
+      ]
+    },
+    "groups": [
+      "tripwire",
+      "credential_access",
+      "lsass_dump"
+    ]
+  },
+  "agent": {
+    "id": "002",
+    "name": "win11-workstation",
+    "ip": "192.168.248.129"
+  },
+  "decoder": {
+    "name": "windows_eventchannel"
+  },
+  "location": "EventChannel",
+  "data": {
+    "win": {
+      "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "eventID": "11",
+        "systemTime": "2026-12-05T22:25:07.6731907Z",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "WIN11-LAB"
+      },
+      "eventdata": {
+        "utcTime": "2026-12-05 22:25:07.672",
+        "processGuid": "{9de10a90-868d-6b14-e903-000000002b00}",
+        "processId": "5664",
+        "image": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+        "targetFilename": "C:\\\\temp\\\\harmless_tripwire_test.dmp",
+        "creationUtcTime": "2026-12-05 22:25:07.672",
+        "user": "WIN11-LAB\\\\labadmin"
+      }
+    }
+  }
+}
+```
+
+---
+
+## Cleanup
+
+**Left behind by the test:** one file, `C:\temp\harmless_tripwire_test.dmp` (the echo tests leave nothing).
+
+**Cleanup command:** `Remove-Item C:\temp\harmless_tripwire_test.dmp -Force`
+
+**Note:** deleting the file is Sysmon event 23 (FileDelete), not event 11, so the cleanup is not expected to raise 101027.

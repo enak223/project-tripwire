@@ -1,0 +1,2 @@
+(CommandLine="*comsvcs*" (CommandLine IN ("*MiniDump*", "*#24*"))) OR (CommandLine="*lsass*" (CommandLine IN ("* -ma *", "* -mp *", "* /ma *", "*minidump*", "*sekurlsa*", "*.dmp*")))
+TargetFilename="*.dmp" NOT ((Image="*\\WerFault.exe" (TargetFilename IN ("*\\WER\\*", "*\\CrashDumps\\*", "*\\WazuhCrashDumps\\*"))) OR (Image="*\\dwm.exe" TargetFilename="*\\LiveKernelReports\\*"))
