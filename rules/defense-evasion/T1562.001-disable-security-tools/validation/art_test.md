@@ -49,8 +49,13 @@ intercept the event before custom child rules can evaluate it.
 
 **Layer 1 (101010, agent stopped):** `sudo systemctl stop wazuh-agent` on ubuntu-webserver.
 SSH login at 03:29:36.940 UTC, 101010 at 03:29:44.879 UTC. The exact moment sudo ran was not recorded
-(one password retry in between), so time-to-detect is **≤ ~8 s**. The alert fired before the command
-returned: the agent took about 95 s to stop (03:31:20), close to systemd's 90 s timeout.
+(one password retry in between), so time-to-detect is **≤ ~8 s**. The agent itself stopped cleanly in
+about 2 s: the systemd journal on ubuntu-webserver shows `Stopping wazuh-agent` at 03:29:41 and `Stopped` at
+03:29:43 UTC, with every daemon ending normally (no forced kill).
+
+*Correction (2026-12-04): an earlier version of this record said the agent took about 95 s to stop. The journal
+does not support that: this stop took 2 s, and the next two stops (2026-12-03) took 4 s and 2 s. The journal and
+the alert come from two different VM clocks, so they are not combined into a tighter time-to-detect.*
 
 **Layer 2 (sudo, previously the 5402 overwrite):** never worked. The deployed override used
 `<match>COMMAND=.*systemctl stop.*auditd|...</match>`; `<match>` is a plain string match, so `.*` was
