@@ -1,5 +1,5 @@
 title: Security Tool Disabled or Impaired
-id: g3h9i7j6-8f1e-9g7h-ei0i-6k1f2g3h4i5j
+id: 3e081ca3-c37a-5615-aa8f-56e59082305d
 status: test
 description: >
   Detects attempts to disable or stop security monitoring tools including
@@ -12,7 +12,7 @@ references:
 author: Eliezer Fuentes
 date: 2026/06/20
 tags:
-  - attack.defense_evasion
+  - attack.defense-evasion
   - attack.t1562.001
 logsource:
   product: linux

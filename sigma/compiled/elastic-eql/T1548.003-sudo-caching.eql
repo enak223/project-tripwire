@@ -1,0 +1,1 @@
+any where process.name:"sudo" and (message like~ ("*USER=root*", "*COMMAND=list*"))

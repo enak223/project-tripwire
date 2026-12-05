@@ -144,7 +144,7 @@ Atomic Red Team test selected (MITRE technique)
 | Component | Tool | Role |
 | --------- | ---- | ---- |
 | **SIEM** | Wazuh 4.12 | Log ingestion, rule engine, alert correlation, active response |
-| **Rule Standard** | Sigma | Vendor-neutral detection rule format for portability |
+| **Rule Standard** | Sigma + pySigma | Vendor-neutral rules, compiled to Splunk SPL and Elastic Lucene/EQL |
 | **ATT&CK Framework** | MITRE ATT&CK v18.1 | Tactic/technique mapping for every rule (v18.1 matches Wazuh 4.12's built-in MITRE data) |
 | **ATT&CK Visualization** | ATT&CK Navigator | Coverage heatmap generation per tactic |
 | **Attack Simulation** | Atomic Red Team | Validated test cases per technique (T-codes) |
@@ -164,7 +164,8 @@ Atomic Red Team test selected (MITRE technique)
 ### 🪤 Detection Rule Library
 
 - Native **Wazuh XML rules** deployable directly to `/var/ossec/etc/rules/`
-- Companion **Sigma rules** for every detection — portable to Splunk, Elastic, Microsoft Sentinel
+- Companion **Sigma rules** for every detection, compiled to **Splunk SPL** and **Elastic** (Lucene and EQL) in [`sigma/compiled/`](sigma/compiled/),
+  with field mappings for Linux auditd/syslog in `sigma/backends/` (see [`sigma/README.md`](sigma/README.md)); other SIEMs via `sigma-cli`
 - Rules organized by MITRE ATT&CK tactic: Reconnaissance → Resource Development → Initial Access → Execution → Persistence → Privilege Escalation → Defense Evasion → Credential Access → Discovery → Lateral Movement → Collection → Exfiltration → Command & Control → Impact
 - Rule severity levels aligned to Wazuh's 1-15 scale with documented rationale
 - Each rule targets a specific log source: Sysmon (Windows), Auditd (Linux), or Wazuh agent (both)
@@ -216,6 +217,8 @@ Atomic Red Team test selected (MITRE technique)
   the technique's tactics, and that every rule is tagged with its folder's technique ID.
   It also checks the current ATT&CK release: every technique must still exist there, or be mapped to the replacement
   MITRE lists in its revoked-by data
+- **Sigma** (`scripts/compile_sigma.py`): validates every Sigma rule with pySigma's own validators (ATT&CK tags checked
+  against v18.1) and fails if the compiled Splunk/Elastic queries in `sigma/compiled/` are out of date
 - **Coverage freshness**: regenerates `coverage/` and fails if the committed files are out of date
 - Catches the classes of bugs found by hand in December 2026: a missing group comma, per-rule copies drifting from the
   master file, a stale alert sample naming the wrong rule, and a wrong ATT&CK ID (T1543.003 vs T1543.002)
@@ -238,12 +241,18 @@ project-tripwire/
 │   ├── check_attack_ids.py                    # Technique IDs/names/tactics vs MITRE ATT&CK data (v18.1 + current)
 │   ├── tripwire_catalog.py                    # Reads rules/ into one catalog for the generators
 │   ├── generate_navigator.py                  # Writes both Navigator layers in coverage/
-│   └── coverage_report.py                     # Writes coverage/COVERAGE.md
+│   ├── coverage_report.py                     # Writes coverage/COVERAGE.md
+│   └── compile_sigma.py                       # Validates Sigma rules, writes sigma/compiled/
 │
 ├── coverage/
 │   ├── tripwire_navigator.json                # ATT&CK Navigator layer (generated)
 │   ├── tripwire_navigator_v20.json            # Same layer on current ATT&CK, for the public Navigator
 │   └── COVERAGE.md                            # Coverage matrix by tactic (generated)
+│
+├── sigma/
+│   ├── README.md                              # How the Sigma rules are compiled
+│   ├── backends/                              # Field mappings: Splunk add-ons, Elastic ECS (Filebeat)
+│   └── compiled/                              # splunk/*.spl, elastic-lucene/*.lucene, elastic-eql/*.eql (generated)
 │
 ├── rules/                                     # 10 rules · 6 tactics · all ✅ ART-validated
 │   ├── credential-access/
@@ -440,6 +449,13 @@ ET 2024364 (Nmap user-agent) needs an HTTP service on the target and a default N
 fire for an attacker inside `HOME_NET`. Tripwire uses a behavioral local rule instead: 20+ bare SYNs from
 one source to `$HOME_NET` within 10 s (`suricata/tripwire_local.rules`).
 
+### The Sigma Rules Had Never Been Run Through Sigma Tools
+Compiling the Sigma rules (2026-12-05) showed they had only ever been written, not converted: 8 of 10 had
+rule IDs that were not UUIDs (`e1f7g5h4-…`), which pySigma rejects outright; T1110.001 used the deprecated
+`| count() by` aggregation, now rewritten as a Sigma correlation rule; T1053.003 defined keywords it never
+used in its condition; and tactic tags used underscores instead of hyphens. CI now validates and compiles
+them on every push, so a Sigma rule that does not parse can no longer sit in the repo unnoticed.
+
 ### Package Upgrades Can Silently Break Detections
 A Suricata package upgrade reset the capture interface to `eth0`, and Suricata crash-looped for months
 while systemd reported it as active. After any upgrade, check `suricata.log`, not just `systemctl status`.
@@ -554,8 +570,8 @@ rate, but it removes host protections (Memory Integrity, Credential Guard), so t
 | v0.4 | ATT&CK Navigator heatmap (auto-generated) | ✅ Complete |
 | v0.5 | 25 rules across all 14 ATT&CK Enterprise tactics | 🔲 Planned |
 | v0.5 | Coverage matrix markdown report | ✅ Complete |
-| v1.0 | Sigma → Splunk SPL conversion pipeline | 🔲 Planned |
-| v1.0 | Sigma → Elastic EQL conversion pipeline | 🔲 Planned |
+| v1.0 | Sigma → Splunk SPL conversion pipeline | ✅ Complete |
+| v1.0 | Sigma → Elastic EQL conversion pipeline (plus Lucene) | ✅ Complete |
 | v1.1 | Tripwire + GhostNet unified alert dashboard | 🔲 Planned |
 | v1.2 | CI pipeline — auto-validate rule XML on push | ✅ Complete |
 | v1.3 | Migrate mapping to ATT&CK v19+ (Stealth / Defense Impairment, T1562.001 → T1685) once Wazuh's MITRE data supports it | 🔲 Planned |

@@ -1,0 +1,1 @@
+auditd.log.record_type:SYSCALL AND auditd.log.key:tripwire_clear_history

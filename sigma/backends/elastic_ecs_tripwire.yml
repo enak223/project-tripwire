@@ -1,0 +1,48 @@
+# pySigma processing pipeline: Tripwire's Linux and Suricata Sigma rules -> Elastic (ECS).
+# pySigma-backend-elasticsearch ships ECS pipelines for Windows, Zeek, Kubernetes and macOS,
+# but none for Linux auditd/syslog. Field names below follow the Filebeat auditd, system
+# and suricata modules (ECS). Adjust to your ingest pipeline if it differs.
+name: Tripwire - Elastic ECS (Filebeat auditd/system/suricata)
+priority: 30
+transformations:
+  - id: auditd_fields
+    type: field_name_mapping
+    mapping:
+      type: auditd.log.record_type
+      key: auditd.log.key
+      exe: process.executable
+      comm: process.name
+    rule_conditions:
+      - type: logsource
+        product: linux
+        service: auditd
+
+  - id: syslog_fields
+    type: field_name_mapping
+    mapping:
+      program: process.name
+      command: process.command_line
+    rule_conditions:
+      - type: logsource
+        product: linux
+
+  - id: sshd_fields
+    type: field_name_mapping
+    mapping:
+      src_ip: source.ip
+
+  - id: suricata_fields
+    type: field_name_mapping
+    mapping:
+      alert.signature: rule.name
+    rule_conditions:
+      - type: logsource
+        product: suricata
+
+  - id: suricata_event_type
+    type: add_condition
+    conditions:
+      event.module: suricata
+    rule_conditions:
+      - type: logsource
+        product: suricata

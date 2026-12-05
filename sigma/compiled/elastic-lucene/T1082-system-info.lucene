@@ -1,0 +1,1 @@
+auditd.log.record_type:SYSCALL AND auditd.log.key:tripwire_sysinfo AND (process.executable:(*\/usr\/bin\/uname* OR *\/usr\/bin\/id* OR *\/usr\/bin\/whoami* OR *\/usr\/bin\/hostname*))

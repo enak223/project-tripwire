@@ -1,0 +1,1 @@
+any where event.module:"suricata" and (rule.name like~ ("*Nmap*", "*ET SCAN*", "*portscan*", "*port scan*"))

@@ -1,28 +1,59 @@
-title: SSH Brute Force — Password Guessing
-id: e1f7g5h4-6d9c-7e5f-cg8g-4i9d0e1f2g3h
+title: SSH Failed Login
+id: 31391647-0665-5ed4-a206-1bc976a59659
+name: tripwire_ssh_failed_login
 status: test
 description: >
-  Detects SSH brute force attempts — repeated failed authentication from the same
-  source IP. Attackers use automated tools like Hydra to guess passwords on
-  SSH-exposed systems, a primary initial access technique on Linux.
+  One failed SSH login: a wrong password for a valid user, or any attempt
+  for a user that does not exist. Used by the brute-force correlation below;
+  on its own it is only context.
 references:
   - https://attack.mitre.org/techniques/T1110/001/
   - https://github.com/enak223/project-tripwire
 author: Eliezer Fuentes
 date: 2026/06/20
+modified: 2026/12/05
 tags:
-  - attack.credential_access
+  - attack.credential-access
   - attack.t1110.001
 logsource:
   product: linux
   service: sshd
 detection:
-  selection:
-    program: sshd-session
   keywords:
-    - 'Invalid user'
     - 'Failed password'
-  condition: selection | count() by src_ip > 8
+    - 'Invalid user'
+  condition: keywords
+falsepositives:
+  - A user mistyping a password once
+level: low
+---
+title: SSH Brute Force — Password Guessing
+id: bc3df5be-139c-527c-94d8-560bfe6e3824
+status: test
+description: >
+  Detects SSH brute force attempts: 8 or more failed logins from the same
+  source IP within 2 minutes, the same threshold as Wazuh's stock brute-force
+  rules (5712 for non-existent users, 5763 for valid users) that Tripwire's
+  rules 101006 and 101007 build on. Attackers use automated tools like Hydra
+  to guess passwords on SSH-exposed systems.
+references:
+  - https://attack.mitre.org/techniques/T1110/001/
+  - https://github.com/enak223/project-tripwire
+author: Eliezer Fuentes
+date: 2026/06/20
+modified: 2026/12/05
+tags:
+  - attack.credential-access
+  - attack.t1110.001
+correlation:
+  type: event_count
+  rules:
+    - tripwire_ssh_failed_login
+  group-by:
+    - src_ip
+  timespan: 2m
+  condition:
+    gte: 8
 falsepositives:
   - Legitimate users mistyping passwords repeatedly
   - Automated deployment scripts with incorrect credentials

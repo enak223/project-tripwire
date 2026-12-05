@@ -1,0 +1,1 @@
+sourcetype="linux:audit" type="SYSCALL" key="tripwire_systemd_service" NOT (comm IN ("systemd", "snapd", "apt", "dpkg"))

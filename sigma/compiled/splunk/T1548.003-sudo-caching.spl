@@ -1,0 +1,1 @@
+sourcetype="syslog" process="sudo" (message IN ("*USER=root*", "*COMMAND=list*"))

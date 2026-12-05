@@ -1,0 +1,58 @@
+# pySigma processing pipeline: Tripwire's Linux and Suricata Sigma rules -> Splunk SPL.
+# Neither pySigma-backend-splunk pipeline covers Linux auditd/syslog, so this adds the
+# sourcetype for each log source and renames the few fields whose Splunk name differs.
+# Assumes the Splunk Add-on for Unix and Linux (linux:audit, syslog, linux_secure) and the
+# Splunk TA for Suricata (suricata). Adjust index/sourcetype names to your deployment.
+name: Tripwire - Splunk (Unix/Linux add-on + Suricata TA)
+priority: 30
+transformations:
+  - id: auditd_sourcetype
+    type: add_condition
+    conditions:
+      sourcetype: linux:audit
+    rule_conditions:
+      - type: logsource
+        product: linux
+        service: auditd
+
+  - id: syslog_sourcetype
+    type: add_condition
+    conditions:
+      sourcetype: syslog
+    rule_conditions:
+      - type: logsource
+        product: linux
+        service: syslog
+
+  - id: sshd_sourcetype
+    type: add_condition
+    conditions:
+      sourcetype: linux_secure
+    rule_conditions:
+      - type: logsource
+        product: linux
+        service: sshd
+
+  - id: suricata_sourcetype
+    type: add_condition
+    conditions:
+      sourcetype: suricata
+      event_type: alert
+    rule_conditions:
+      - type: logsource
+        product: suricata
+
+  # syslog-style sources: the program name is extracted as "process"
+  - id: linux_program_field
+    type: field_name_mapping
+    mapping:
+      program: process
+    rule_conditions:
+      - type: logsource
+        product: linux
+
+  # sshd source IP (correlation group-by) is "src" in linux_secure
+  - id: sshd_src_field
+    type: field_name_mapping
+    mapping:
+      src_ip: src

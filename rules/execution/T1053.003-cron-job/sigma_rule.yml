@@ -1,5 +1,5 @@
 title: Crontab Entry Modified — Possible Persistence
-id: d0e6f4g3-5c8b-6d4e-bf7f-3h8c9d0e1f2g
+id: f058e0b2-dc8c-5cde-bdab-cd8af8ca4b9a
 status: test
 description: >
   Detects modification of crontab entries on Linux systems. Attackers use cron
@@ -24,7 +24,7 @@ detection:
     - REPLACE
     - BEGIN EDIT
     - NEW
-  condition: selection
+  condition: selection and keywords
 falsepositives:
   - Legitimate scheduled task management by administrators
   - Software packages installing their own cron jobs

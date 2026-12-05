@@ -1,0 +1,1 @@
+any where process.name:"crontab" and ("REPLACE" or "BEGIN EDIT" or "NEW")

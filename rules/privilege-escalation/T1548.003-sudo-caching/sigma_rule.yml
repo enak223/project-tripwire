@@ -1,5 +1,5 @@
 title: Sudo Privilege Escalation — Sudo and Sudo Caching
-id: j6k2l0m9-1i4h-2j0k-hl3l-9n4i5j6k7l8m
+id: 97b05421-3d05-5b6f-b0b6-50701da4e9ae
 status: test
 description: >
   Detects sudo usage for privilege escalation on Linux systems. Attackers
@@ -12,8 +12,8 @@ references:
 author: Eliezer Fuentes
 date: 2026/06/21
 tags:
-  - attack.privilege_escalation
-  - attack.defense_evasion
+  - attack.privilege-escalation
+  - attack.defense-evasion
   - attack.t1548.003
 logsource:
   product: linux

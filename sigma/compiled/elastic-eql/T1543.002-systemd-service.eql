@@ -1,0 +1,1 @@
+any where (auditd.log.record_type:"SYSCALL" and auditd.log.key:"tripwire_systemd_service") and (not (process.name like~ ("systemd", "snapd", "apt", "dpkg")))

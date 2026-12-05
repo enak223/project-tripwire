@@ -1,5 +1,5 @@
 title: Network Service Discovery — Port Scan Detected
-id: h4i0j8k7-9g2f-0h8i-fj1j-7l2g3h4i5j6k
+id: 5f97ba9f-912c-5423-b050-6a0dc7195a57
 status: test
 description: >
   Detects network port scanning activity via Suricata ET SCAN signatures.

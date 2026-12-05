@@ -1,0 +1,1 @@
+event.module:suricata AND (rule.name:(*Nmap* OR *ET\ SCAN* OR *portscan* OR *port\ scan*))

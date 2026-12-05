@@ -1,5 +1,5 @@
 title: Command History Cleared or Modified
-id: c9d5e3f2-4b7a-5c3d-ae6e-2g7b8c9d0e1f
+id: a390681c-f6be-5e96-bd9e-ee29ef391e90
 status: test
 description: >
   Detects modification or clearing of bash command history files (.bash_history).
@@ -11,7 +11,7 @@ references:
 author: Eliezer Fuentes
 date: 2026/06/19
 tags:
-  - attack.defense_evasion
+  - attack.defense-evasion
   - attack.t1070.003
 logsource:
   product: linux

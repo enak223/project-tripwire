@@ -1,0 +1,2 @@
+sequence by source.ip with maxspan=2m 
+ [any where "Failed password" or "Invalid user"]  with runs=8

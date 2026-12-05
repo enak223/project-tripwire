@@ -1,0 +1,6 @@
+sourcetype="linux_secure" ("Failed password" OR "Invalid user")
+
+| bin _time span=2m
+| stats count as event_count by _time src
+
+| search event_count >= 8

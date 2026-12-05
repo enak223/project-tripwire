@@ -1,5 +1,5 @@
 title: System Information Discovery
-id: i5j1k9l8-0h3g-1i9j-gk2k-8m3h4i5j6k7l
+id: b45cc28f-d908-518a-ad57-f3e1c1d83a0e
 status: test
 description: >
   Detects execution of system information discovery commands on Linux.

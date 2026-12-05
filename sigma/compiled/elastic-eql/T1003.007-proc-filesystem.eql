@@ -1,0 +1,1 @@
+any where auditd.log.record_type:"SYSCALL" and auditd.log.key:"tripwire_proc_cred"

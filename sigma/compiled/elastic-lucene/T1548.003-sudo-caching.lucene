@@ -1,0 +1,1 @@
+process.name:sudo AND (message:(*USER\=root* OR *COMMAND\=list*))

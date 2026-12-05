@@ -1,0 +1,1 @@
+any where (process.name:"sudo" and (process.command_line like~ ("*systemctl stop auditd*", "*systemctl stop wazuh*", "*systemctl stop ossec*", "*systemctl disable auditd*", "*systemctl disable wazuh*", "*systemctl mask auditd*", "*systemctl mask wazuh*"))) or message:"*Agent stopped*"

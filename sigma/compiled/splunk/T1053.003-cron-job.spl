@@ -1,0 +1,1 @@
+sourcetype="syslog" process="crontab" ("REPLACE" OR "BEGIN EDIT" OR "NEW")

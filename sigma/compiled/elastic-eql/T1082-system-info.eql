@@ -1,0 +1,1 @@
+any where auditd.log.record_type:"SYSCALL" and auditd.log.key:"tripwire_sysinfo" and (process.executable like~ ("*/usr/bin/uname*", "*/usr/bin/id*", "*/usr/bin/whoami*", "*/usr/bin/hostname*"))

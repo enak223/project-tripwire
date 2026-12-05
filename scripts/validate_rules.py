@@ -10,7 +10,8 @@
    wazuh/tripwire_rules.xml exactly, so the per-rule copies cannot drift.
 5. Each validation/alert_sample.json is valid JSON and names a rule ID that is
    defined in the same technique's wazuh_rule.xml.
-6. Each sigma_rule.yml is valid YAML with a title, an id and a detection block.
+6. Each sigma_rule.yml is valid YAML; every document has a title, an id, and a detection
+   or correlation block (full Sigma validation is in scripts/compile_sigma.py).
 Exits 1 if any check fails, listing every problem found.
 """
 import glob
@@ -119,10 +120,16 @@ for tdir in techniques:
     sigma = tdir / "sigma_rule.yml"
     if sigma.exists():
         try:
-            doc = yaml.safe_load(sigma.read_text())
-            for key in ("title", "id", "detection"):
-                if not isinstance(doc, dict) or key not in doc:
-                    fail(f"{rel}/sigma_rule.yml: missing '{key}'")
+            # one rule, or a base rule plus a correlation rule (multi-document YAML)
+            for doc in yaml.safe_load_all(sigma.read_text()):
+                if not isinstance(doc, dict):
+                    fail(f"{rel}/sigma_rule.yml: a YAML document is not a mapping")
+                    continue
+                for key in ("title", "id"):
+                    if key not in doc:
+                        fail(f"{rel}/sigma_rule.yml: missing '{key}'")
+                if "detection" not in doc and "correlation" not in doc:
+                    fail(f"{rel}/sigma_rule.yml: '{doc.get('title', '?')}' has neither 'detection' nor 'correlation'")
         except yaml.YAMLError as e:
             fail(f"{rel}/sigma_rule.yml: invalid YAML ({e})")
     else:

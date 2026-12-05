@@ -1,0 +1,1 @@
+sourcetype="suricata" event_type="alert" (alert.signature IN ("*Nmap*", "*ET SCAN*", "*portscan*", "*port scan*"))

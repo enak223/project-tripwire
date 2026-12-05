@@ -1,0 +1,1 @@
+(process.name:sudo AND (process.command_line:(*systemctl\ stop\ auditd* OR *systemctl\ stop\ wazuh* OR *systemctl\ stop\ ossec* OR *systemctl\ disable\ auditd* OR *systemctl\ disable\ wazuh* OR *systemctl\ mask\ auditd* OR *systemctl\ mask\ wazuh*))) OR message:*Agent\ stopped*
