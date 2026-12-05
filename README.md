@@ -60,6 +60,7 @@ folder and checked in CI, so they cannot drift from the rules.
 
 *ID correction (2026-12-05):* the systemd-service rule was tagged T1543.003, which is ATT&CK's *Windows Service*. It is now
 T1543.002 (Systemd Service). A new CI check compares every technique ID, name and tactic with MITRE's own ATT&CK data.
+
 Full measurements and the fixes made during re-validation are in each rule's `validation/art_test.md`.
 
 ---
@@ -164,7 +165,7 @@ Atomic Red Team test selected (MITRE technique)
 
 - Native **Wazuh XML rules** deployable directly to `/var/ossec/etc/rules/`
 - Companion **Sigma rules** for every detection — portable to Splunk, Elastic, Microsoft Sentinel
-- Rules organized by MITRE ATT&CK tactic: Initial Access → Execution → Persistence → Privilege Escalation → Defense Evasion → Credential Access → Discovery → Lateral Movement → Collection → Exfiltration → Command & Control → Impact
+- Rules organized by MITRE ATT&CK tactic: Reconnaissance → Resource Development → Initial Access → Execution → Persistence → Privilege Escalation → Defense Evasion → Credential Access → Discovery → Lateral Movement → Collection → Exfiltration → Command & Control → Impact
 - Rule severity levels aligned to Wazuh's 1-15 scale with documented rationale
 - Each rule targets a specific log source: Sysmon (Windows), Auditd (Linux), or Wazuh agent (both)
 
@@ -212,7 +213,7 @@ Atomic Red Team test selected (MITRE technique)
   check run on the live manager before every restart
 - **ATT&CK check** (`scripts/check_attack_ids.py`): downloads MITRE's ATT&CK v18.1 STIX data and checks that every technique
   ID exists and is not revoked, that ATT&CK's name for it appears in the runbook title, that the folder's tactic is one of
-  the technique's tactics, and that every rule is tagged with its folder's technique ID
+  the technique's tactics, and that every rule is tagged with its folder's technique ID.
   It also checks the current ATT&CK release: every technique must still exist there, or be mapped to the replacement
   MITRE lists in its revoked-by data
 - **Coverage freshness**: regenerates `coverage/` and fails if the committed files are out of date
@@ -234,9 +235,9 @@ project-tripwire/
 │
 ├── scripts/
 │   ├── validate_rules.py                      # Static ruleset checks (run by CI, or locally)
-│   ├── check_attack_ids.py                    # Technique IDs/names/tactics vs MITRE ATT&CK v18.1 data
+│   ├── check_attack_ids.py                    # Technique IDs/names/tactics vs MITRE ATT&CK data (v18.1 + current)
 │   ├── tripwire_catalog.py                    # Reads rules/ into one catalog for the generators
-│   ├── generate_navigator.py                  # Writes coverage/tripwire_navigator.json
+│   ├── generate_navigator.py                  # Writes both Navigator layers in coverage/
 │   └── coverage_report.py                     # Writes coverage/COVERAGE.md
 │
 ├── coverage/
@@ -431,7 +432,7 @@ character), and `*`/`+` only follow backslash classes. `<match>` is a plain stri
 
 ### if_matched_sid Needs a Time Window
 `<if_matched_sid>` and `<same_source_ip />` only work together with `frequency`/`timeframe`. To raise the
-severity of a stock frequency rule (5712, 5720), use a plain `<if_sid>` child, which fires on the same event.
+severity of a stock frequency rule (5712, 5763), use a plain `<if_sid>` child, which fires on the same event.
 
 ### T1046 — Why Stock Signatures Missed Scans
 ET 2024364 (Nmap user-agent) needs an HTTP service on the target and a default NSE user-agent. ET 2009582
@@ -551,7 +552,7 @@ rate, but it removes host protections (Memory Integrity, Credential Guard), so t
 | v0.3.1 | Re-validation: time-to-detect for all 10 rules; 5 broken detections fixed; Suricata restored | ✅ Complete |
 | v0.4 | Real captured alert samples for every rule; cleanup step in every validation record | ✅ Complete |
 | v0.4 | ATT&CK Navigator heatmap (auto-generated) | ✅ Complete |
-| v0.5 | 25 rules across all 12 ATT&CK tactics | 🔲 Planned |
+| v0.5 | 25 rules across all 14 ATT&CK Enterprise tactics | 🔲 Planned |
 | v0.5 | Coverage matrix markdown report | ✅ Complete |
 | v1.0 | Sigma → Splunk SPL conversion pipeline | 🔲 Planned |
 | v1.0 | Sigma → Elastic EQL conversion pipeline | 🔲 Planned |
