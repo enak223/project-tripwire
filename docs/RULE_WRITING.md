@@ -72,7 +72,10 @@ Rules of the road, each learned the hard way:
   T1003.007, so 101018 matches `ps` *and* cwd `/var/ossec` *and* no login session.
 - Prefer facts about the event over names: `audit.success: no` (nothing was read), `auid` (no login session),
   open flags (101016 silences bash's history *append*, not bash).
-- Known decoder bug: in Wazuh 4.12 `audit.exe` is cut at the first hyphen; match `audit.command` instead.
+- Wazuh 4.12's stock decoder cuts `audit.exe` at the first `-` or `.`; Tripwire ships a patched auditd decoder
+  (backported from 4.14). On a manager without it, match `audit.command` instead.
+- Extending a stock decoder from your own file does not work: the stock sibling chain never reaches it. Use
+  Wazuh's copy-exclude-edit process, and confirm a new field with `wazuh-logtest` before relying on it.
 
 ## 5. Test before restarting the manager
 

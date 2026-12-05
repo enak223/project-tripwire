@@ -202,9 +202,17 @@ Atomic Red Team test selected (MITRE technique)
 
 ### 🔧 Wazuh Decoder Library
 
-- Custom decoders for log formats not natively parsed by Wazuh (Sysmon XML, custom auditd fields)
-- Decoders are loaded by Wazuh's own config test in CI on every push (see Continuous Validation below); field extraction is confirmed with `wazuh-logtest` during each rule's validation
-- Decoders designed to be additive — no modification of Wazuh default decoders
+- **auditd (`wazuh/decoders/0040-auditd_decoders.xml`)**: a patched copy of Wazuh 4.12.0's auditd decoders that backports the
+  4.14.0 fix for `audit.exe` (and `audit.command`) being cut at the first `-` or `.` in a path. Only the three SYSCALL regexes
+  differ from 4.12.0; the stock file is skipped with `<decoder_exclude>` in `ossec.conf`, following Wazuh's documented
+  copy-exclude-edit process. Remove both when the manager moves to 4.14+. Verified with `wazuh-logtest` on real events: every
+  auditd-based Tripwire rule still fires (101001, 101004, 101009, 101014 and the 101018/101020 tuning children), and
+  `exe="/usr/libexec/ptyxis-agent"` now decodes in full instead of as `/usr/libexec/ptyxis`
+- **sshd-session (`wazuh/decoders/tripwire_decoders.xml`)**: maps Ubuntu's split SSH daemon (`sshd-session`) onto the stock sshd decoders
+- **Sysmon needs no custom decoder**: Wazuh decodes Windows event logs, Sysmon included, with a built-in EventChannel decoder
+  (compiled into Wazuh, so it cannot take child decoders) into `win.eventdata.*` fields. Windows detections are written as rules on
+  those fields, under Wazuh's stock Sysmon rules
+- Decoders are loaded by Wazuh's own config test in CI on every push (see Continuous Validation below)
 
 ### ✅ Continuous Validation (CI)
 
@@ -291,7 +299,8 @@ project-tripwire/
 │
 ├── wazuh/
 │   ├── decoders/
-│   │   └── tripwire_decoders.xml              # Custom decoders
+│   │   ├── tripwire_decoders.xml              # sshd-session → sshd
+│   │   └── 0040-auditd_decoders.xml           # Wazuh 4.12 auditd decoders + 4.14 exe/comm fix (GPLv2, Wazuh Inc.)
 │   └── tripwire_rules.xml                     # Master Wazuh rule file (all techniques)
 │
 ├── auditd/
@@ -342,6 +351,13 @@ echo tripwire_cron:write >> /var/ossec/etc/lists/audit-keys
 # Run on ubuntuai (192.168.248.20)
 sudo docker cp wazuh/tripwire_rules.xml single-node-wazuh.manager-1:/var/ossec/etc/rules/tripwire_rules.xml
 sudo docker exec single-node-wazuh.manager-1 chmod 664 /var/ossec/etc/rules/tripwire_rules.xml
+# Decoders: sshd-session mapping, plus the patched auditd decoders (Wazuh 4.12 only; skip on 4.14+)
+sudo docker cp wazuh/decoders/tripwire_decoders.xml single-node-wazuh.manager-1:/var/ossec/etc/decoders/
+sudo docker cp wazuh/decoders/0040-auditd_decoders.xml single-node-wazuh.manager-1:/var/ossec/etc/decoders/
+sudo docker exec single-node-wazuh.manager-1 chown wazuh:wazuh /var/ossec/etc/decoders/0040-auditd_decoders.xml
+# ...and in ossec.conf (host config/wazuh_cluster/wazuh_manager.conf and the live /var/ossec/etc/ossec.conf), after
+# <decoder_dir>ruleset/decoders</decoder_dir> add:
+#   <decoder_exclude>ruleset/decoders/0040-auditd_decoders.xml</decoder_exclude>
 # Test the config first; restart only if it passes (a bad rules file stops the manager loading rules)
 sudo docker exec single-node-wazuh.manager-1 /var/ossec/bin/wazuh-analysisd -t && \
   sudo docker exec single-node-wazuh.manager-1 /var/ossec/bin/wazuh-control restart
@@ -403,13 +419,14 @@ place for months.
 
 ## 🔧 Engineering Notes
 
-### Wazuh 4.12 Known Bug — audit.exe Truncation
-Wazuh 4.12 has a confirmed decoder bug where the `audit.exe` field is truncated
-at hyphen characters in binary names (e.g. `/usr/libexec/ptyxis-agent` is decoded
-as `/usr/libexec/ptyxis`). This affects FP suppression rules that rely on `audit.exe`
-matching. **Workaround:** use `audit.command` (the `comm=` field) instead, which
-correctly preserves the full process short name. Fixed in Wazuh 4.14.
-Bug reference: https://github.com/wazuh/wazuh/issues/18477
+### Wazuh 4.12 Known Bug — audit.exe Truncation (backported fix)
+Wazuh 4.12's auditd decoder matches `exe=\p(\S+)\p`, and `\p` (punctuation) includes `-` and `.`, so `audit.exe` stops at
+the first one: `/usr/libexec/ptyxis-agent` decodes as `/usr/libexec/ptyxis`, and the real 101020 event from
+`/usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator` was recorded as `/usr/lib/systemd/user`.
+Fixed upstream in 4.14.0 (https://github.com/wazuh/wazuh/issues/18477, PR #30612). Tripwire backports that fix with a patched
+copy of the decoder file (see the Decoder Library above). A first attempt, an extra sibling decoder in a custom file, loaded
+cleanly but never ran: a stock decoder chain does not continue into decoders defined in another file, which `wazuh-logtest`
+showed immediately. Rules still prefer `audit.command` where a short name is enough.
 
 ### Wazuh CDB List Requirement
 Custom auditd keys must be registered in `/var/ossec/etc/lists/audit-keys` on the
