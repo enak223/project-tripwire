@@ -6,7 +6,7 @@
 <!-- parent but no longer fires: it counts only 5716 events, and current OpenSSH   -->
 <!-- lines end as 5760. Plain if_sid: fires on the same event as the parent.      -->
 <!-- Decoder: wazuh/decoders/tripwire_decoders.xml maps sshd-session to sshd chain -->
-<group name="tripwire">
+<group name="tripwire,">
 
   <!-- T1110.001 — Credential Access: SSH Brute Force (non-existent user) -->
   <rule id="101006" level="14">
@@ -15,7 +15,7 @@
     <mitre>
       <id>T1110.001</id>
     </mitre>
-    <group>tripwire,credential_access,brute_force</group>
+    <group>credential_access,brute_force,</group>
   </rule>
 
   <!-- T1110.001 — Credential Access: SSH Brute Force (valid user) -->
@@ -25,7 +25,7 @@
     <mitre>
       <id>T1110.001</id>
     </mitre>
-    <group>tripwire,credential_access,brute_force</group>
+    <group>credential_access,brute_force,</group>
   </rule>
 
 </group>

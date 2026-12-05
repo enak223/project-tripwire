@@ -6,7 +6,7 @@
 <!-- Note: Wazuh 4.12 has a known bug truncating audit.exe at hyphens (fixed in 4.14). -->
 <!--       Detection relies on audit.key field match against /proc/1/environ reads. -->
 
-<group name="tripwire">
+<group name="tripwire,">
 
   <rule id="101001" level="12">
     <if_sid>80700</if_sid>
@@ -15,7 +15,7 @@
     <mitre>
       <id>T1003.007</id>
     </mitre>
-    <group>tripwire,credential_access,proc_filesystem</group>
+    <group>credential_access,proc_filesystem,</group>
   </rule>
 
   <!-- 101001 tuning (2026-12-04): Wazuh's own wazuh-control runs `ps -p` (checkpid/pstatus),
@@ -26,7 +26,7 @@
     <field name="audit.cwd">^/var/ossec</field>
     <field name="audit.auid">^4294967295$</field>
     <description>Tripwire [T1003.007]: /proc/1/environ read by Wazuh agent status check (ps from /var/ossec, no login session) — expected</description>
-    <group>tripwire,proc_filesystem,tuning</group>
+    <group>proc_filesystem,tuning,</group>
   </rule>
 
   <rule id="101019" level="3">
@@ -34,14 +34,14 @@
     <field name="audit.exe">^/var/ossec/bin/</field>
     <field name="audit.auid">^4294967295$</field>
     <description>Tripwire [T1003.007]: /proc/1/environ read by a Wazuh agent binary (no login session) — expected</description>
-    <group>tripwire,proc_filesystem,tuning</group>
+    <group>proc_filesystem,tuning,</group>
   </rule>
 
   <rule id="101020" level="3">
     <if_sid>101001</if_sid>
     <field name="audit.success">^no$</field>
     <description>Tripwire [T1003.007]: /proc/1/environ read denied (EACCES) — attempt only, nothing was read</description>
-    <group>tripwire,proc_filesystem,tuning</group>
+    <group>proc_filesystem,tuning,</group>
   </rule>
 
 </group>

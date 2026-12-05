@@ -4,7 +4,7 @@
 <!-- Child of stock 5402 ("Successful sudo to ROOT"). Stock 5402 is not overwritten. -->
 <!-- 101015 (T1562.001) is a sibling evaluated first; first match wins.               -->
 <!-- Note: sudo -l produces no log line, so it is not detected.                      -->
-<group name="tripwire">
+<group name="tripwire,">
 
   <!-- T1548.003 — Privilege Escalation: all other sudo-to-root commands -->
   <rule id="101011" level="3">
@@ -13,7 +13,7 @@
     <mitre>
       <id>T1548.003</id>
     </mitre>
-    <group>tripwire,privilege_escalation,sudo</group>
+    <group>privilege_escalation,sudo,</group>
   </rule>
 
 </group>

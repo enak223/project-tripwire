@@ -5,7 +5,7 @@
 <!-- Alerts on truncation, deletion, relink or any non-append write. Silences    -->
 <!-- bash appending/chowning on shell exit and auditctl rule loads.               -->
 <!-- Known FP: bash trimming history past HISTFILESIZE looks like a truncation.   -->
-<group name="tripwire">
+<group name="tripwire,">
 
   <!-- T1070.003 — Defense Evasion: Clear History (base) -->
   <rule id="101003" level="0" noalert="1">
@@ -38,7 +38,7 @@
     <mitre>
       <id>T1070.003</id>
     </mitre>
-    <group>tripwire,defense_evasion,anti_forensics</group>
+    <group>defense_evasion,anti_forensics,</group>
   </rule>
 
 </group>

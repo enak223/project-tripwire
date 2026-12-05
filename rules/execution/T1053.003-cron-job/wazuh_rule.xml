@@ -3,7 +3,7 @@
 <!-- Validated: Yes | Platform: Linux (ubuntu-webserver 192.168.248.139) -->
 <!-- Parent SID: 2832 (Wazuh built-in: Crontab entry changed via syslog/journald) -->
 
-<group name="tripwire">
+<group name="tripwire,">
 
   <rule id="101005" level="10">
     <if_sid>2832</if_sid>
@@ -11,7 +11,7 @@
     <mitre>
       <id>T1053.003</id>
     </mitre>
-    <group>tripwire,execution,persistence,cron</group>
+    <group>execution,persistence,cron,</group>
   </rule>
 
 </group>

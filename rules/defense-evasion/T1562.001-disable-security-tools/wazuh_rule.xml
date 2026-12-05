@@ -4,7 +4,7 @@
 <!-- Layer 1 (101010) is the reliable signal: when the Wazuh agent itself is stopped, -->
 <!-- the sudo log line can be lost in the shutdown. Layer 2 (101015, pcre2) covers    -->
 <!-- auditd, ossec, fail2ban and apparmor, and must stay ordered before 101011.       -->
-<group name="tripwire">
+<group name="tripwire,">
 
   <!-- T1562.001 — Defense Evasion: Disable Security Tools -->
   <!-- Layer 1: Wazuh agent stopped -->
@@ -15,7 +15,7 @@
     <mitre>
       <id>T1562.001</id>
     </mitre>
-    <group>tripwire,defense_evasion,disable_tools</group>
+    <group>defense_evasion,disable_tools,</group>
   </rule>
 
   <!-- T1562.001 — Layer 2: security tool stopped/disabled/masked via sudo -->
@@ -27,7 +27,7 @@
     <mitre>
       <id>T1562.001</id>
     </mitre>
-    <group>tripwire,defense_evasion,disable_tools,sudo</group>
+    <group>defense_evasion,disable_tools,sudo,</group>
   </rule>
 
 </group>

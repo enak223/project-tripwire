@@ -3,7 +3,7 @@
 <!-- Validated: Yes | Platform: Linux (ubuntuai 192.168.248.20) -->
 <!-- Detection: Suricata ET SCAN signatures via GhostNet integration -->
 
-<group name="tripwire">
+<group name="tripwire,">
 
   <!-- Overwrite built-in 86601 to add T1046 MITRE mapping for scan signatures -->
   <!-- overwrite="yes" required due to Wazuh 4.12 file load order constraint -->
@@ -16,7 +16,7 @@
     <mitre>
       <id>T1046</id>
     </mitre>
-    <group>tripwire,discovery,network_scan,ids,suricata</group>
+    <group>discovery,network_scan,ids,suricata,</group>
   </rule>
 
   <!-- Restore standard Suricata alert for non-scan signatures -->
@@ -25,7 +25,7 @@
     <field name="event_type">alert</field>
     <field name="source">suricata</field>
     <description>Suricata: Alert - $(alert.signature)</description>
-    <group>ids,suricata</group>
+    <group>ids,suricata,</group>
   </rule>
 
 </group>

@@ -3,7 +3,7 @@
 <!-- Validated: Yes | Platform: Linux (ubuntu-webserver 192.168.248.139) -->
 <!-- Auditd: execve watch on uname, id, whoami, hostname -->
 
-<group name="tripwire">
+<group name="tripwire,">
 
   <rule id="101013" level="0" noalert="1">
     <if_sid>80700</if_sid>
@@ -17,7 +17,7 @@
     <mitre>
       <id>T1082</id>
     </mitre>
-    <group>tripwire,discovery,sysinfo</group>
+    <group>discovery,sysinfo,</group>
   </rule>
 
 </group>

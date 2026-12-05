@@ -368,6 +368,14 @@ parent's children in order and stops at the first match, and built-in children l
 ("Successful sudo executed") matches every sudo, so a custom child of 5400 never ran. Tripwire's sudo rules
 are therefore children of stock 5402, with the specific rule (101015) ordered before the general one (101011).
 
+### Rule Group Names Need a Trailing Comma
+Wazuh joins the outer `<group name="…">` and each rule's inner `<group>` as plain text. Tripwire's outer
+`<group name="tripwire">` had no trailing comma, so every alert carried the group `tripwiretripwire` (and
+Suricata rule 101012 got `tripwireids`), and a dashboard filter on `rule.groups: tripwire` matched nothing.
+Fixed 2026-12-04 the way the stock ruleset does it: `<group name="tripwire,">` outside, and inner lists like
+`credential_access,brute_force,` with a trailing comma. Confirmed with `wazuh-logtest`:
+`groups: ['tripwire', 'credential_access', 'proc_filesystem']`.
+
 ### OS_Regex Is Not Regex
 Wazuh's legacy `<regex>` (OS_Regex) has no alternation inside groups, `.` is a literal dot (`\.` is any
 character), and `*`/`+` only follow backslash classes. `<match>` is a plain string match. Rules that need
