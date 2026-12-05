@@ -17,6 +17,11 @@ LEVELS = {"High": 3, "Medium": 2, "Low": 1}
 # Tripwire maps to ATT&CK v18.1: the last release that matches Wazuh 4.12's built-in MITRE
 # data. v19 split Defense Evasion into Stealth and Defense Impairment and revoked T1562.001.
 ATTACK_VERSION = "18.1"
+# The public ATT&CK Navigator only offers the newest ATT&CK, so a second "view" layer is also
+# generated for it. Techniques retired since v18.1 are mapped to their replacement, taken from
+# MITRE's revoked-by relationships (scripts/check_attack_ids.py verifies this map in CI).
+CURRENT_ATTACK_VERSION = "20.1"
+CURRENT_ALIASES = {"T1562.001": "T1685"}
 
 
 def _confidence(runbook_text):
