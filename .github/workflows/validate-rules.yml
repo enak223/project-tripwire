@@ -62,6 +62,13 @@ jobs:
         run: |
           sudo install -o wazuh -g wazuh -m 660 wazuh/tripwire_rules.xml /var/ossec/etc/rules/tripwire_rules.xml
           sudo install -o wazuh -g wazuh -m 660 wazuh/decoders/tripwire_decoders.xml /var/ossec/etc/decoders/tripwire_decoders.xml
+          # Patched auditd decoders replace the stock file (copy-exclude-edit). Fail if the stock file is no
+          # longer the 4.12.0 version the patch was made from.
+          echo "c66d7732ad90ad5e  stock 0040-auditd_decoders.xml (4.12.0)"
+          sudo sha256sum /var/ossec/ruleset/decoders/0040-auditd_decoders.xml | grep -q '^c66d7732ad90ad5e'
+          sudo install -o wazuh -g wazuh -m 660 wazuh/decoders/0040-auditd_decoders.xml /var/ossec/etc/decoders/0040-auditd_decoders.xml
+          sudo sed -i 's#^\(\s*\)<decoder_dir>ruleset/decoders</decoder_dir>#&\n\1<decoder_exclude>ruleset/decoders/0040-auditd_decoders.xml</decoder_exclude>#' /var/ossec/etc/ossec.conf
+          sudo grep -c 'decoder_exclude>ruleset/decoders/0040-auditd_decoders.xml' /var/ossec/etc/ossec.conf
 
       - name: wazuh-analysisd -t
         run: sudo /var/ossec/bin/wazuh-analysisd -t
