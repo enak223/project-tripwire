@@ -347,7 +347,10 @@ ubuntu-webserver runs a full GNOME desktop, which generates background activity
 from processes like `gvfsd-metadata`, `ptyxis-agent`, and `gsd-housekeeping`.
 Detection rules are tuned to minimize noise:
 - T1003.007: Auditd rule scoped to `/proc/1/environ` and to logged-in users (`auid>=1000`), which removed a
-  burst of ~23 level-12 alerts every time the Wazuh agent restarted
+  burst of level-12 alerts every time the Wazuh agent restarted (its `wazuh-control` script runs `ps -p`, and
+  `ps` reads `/proc/1/environ`; 750 alerts in one burst on Dec 2). Level-3 child rules then handle what is left:
+  101020 for denied reads (EACCES) by desktop session processes, and 101018/101019 as a backstop for agent
+  reads with no login session. `ps` is not excluded by name, because `ps eww -p 1` is the technique itself
 - T1070.003: Auditd watch scoped to .bash_history files only (not all of /home); bash appending or chowning
   the file on shell exit is silenced by rule 101016 based on the open flags, not the process name
 - T1136.001 and T1053.003: Clean detections via syslog/journald with no FP noise
