@@ -71,13 +71,26 @@ returned, only the upper bound is known.
 | 101026 | 02:14:49.364 | 02:14:49.428 | 02:14:50.439 | **1.01–1.08 s** |
 | 101027 | 02:36:51.337 | 02:36:51.598 | 02:36:52.332 | **0.73–1.00 s** (new file `C:\temp\ttd_<n>.dmp`) |
 
-### Finding: an overwritten `.dmp` is not seen
+### Finding: a `.dmp` rewritten with `Set-Content` is not seen
 The first 101027 run wrote to `C:\temp\harmless_tripwire_test.dmp`, which was **still on disk from the
 2026-12-05 validation** (its cleanup had not been run). No alert fired, and Sysmon on the workstation had
 **no event 11** for it, although other event 11s were logged in the same minutes and the loaded config
 (`C:\Tools\Sysmon\sysmonconfig.xml`, line 496) includes `.dmp`. A brand-new file name fired 101027, and
-overwriting that same new file again produced no second alert. So on this host, writing over an existing
-`.dmp` file does not produce event 11, and 101027 misses it. This is recorded as a known gap in the RUNBOOK.
+overwriting that same new file again produced no second alert.
+
+**Follow-up, 2026-12-06 ~15:42 UTC** (each method wrote a new file, then overwrote it; event 11s counted on the workstation):
+
+| Write method | Event 11 on overwrite |
+|---|---|
+| PowerShell `Set-Content` | **no** (only the create) |
+| .NET `[IO.File]::WriteAllText` (replaces the file) | yes |
+| `cmd /c "echo ...> file"` | yes |
+
+So Sysmon does log overwrites when the file is replaced; only `Set-Content`'s in-place rewrite is missed.
+Event 26 was also tried: a temporary `FileDeleteDetected` rule for `.dmp` (schema 4.60) logged the delete but
+not the `Set-Content` overwrite. That test config was rolled back the same morning; the workstation runs the
+unchanged SwiftOnSecurity config again (verified: create = 1 event 11, delete = 0 event 26).
+Recorded as a narrowed known gap in the RUNBOOK.
 
 ---
 

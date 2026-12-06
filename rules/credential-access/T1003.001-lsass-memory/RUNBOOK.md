@@ -36,10 +36,12 @@ for an attacker to harvest credentials for lateral movement.
 - LSA protection (`RunAsPPL`) is on and Defender is active on the workstation, so a real comsvcs or
   procdump run against LSASS is expected to be **blocked** — but the process-creation event is logged
   before the block, so the attempt still alerts.
-- **Known gap (found 2026-12-06):** on this host, writing over an *existing* `.dmp` file produced no Sysmon
-  event 11, so 101027 only sees new dump files. A dump tool reusing a file name is still caught by the
-  command-line rules (101025/101026) if its command line matches. Next: test whether Sysmon event 23/26
-  (FileDelete) records the overwrite. See the validation record.
+- **Known gap (narrowed 2026-12-06):** Sysmon logs event 11 when an existing `.dmp` is *replaced*
+  (.NET `File.WriteAllText`, `cmd` `>` redirect: both logged), but **not** when PowerShell `Set-Content`
+  rewrites it in place, so 101027 misses that one case. Dump tools normally replace the file, but no real
+  dump tool was tested. Event 26 (FileDeleteDetected) does not cover it either: with a temporary `.dmp`
+  rule it logged the delete but not the `Set-Content` overwrite. The command-line rules (101025/101026)
+  still catch a matching dump command. See the validation record.
 
 ## False Positive Scenarios
 - A developer or support engineer capturing a crash dump of a process for debugging (procdump, Task
