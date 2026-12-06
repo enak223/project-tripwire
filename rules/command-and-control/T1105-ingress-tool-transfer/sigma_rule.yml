@@ -1,0 +1,39 @@
+title: Certutil Download From URL
+id: 79e86584-809b-5ed8-84db-d9af37bbc605
+status: test
+description: >
+  Detects certutil.exe used to download a file from a URL (the -urlcache -f or
+  -verifyctl living-off-the-land technique). certutil is identified by its PE
+  OriginalFileName, so renaming the binary does not evade the rule. A benign
+  "certutil -urlcache *" cache listing is excluded because a URL or the -f
+  download form is required. Fires on the command line, so it triggers whether
+  or not the download succeeds.
+references:
+  - https://attack.mitre.org/techniques/T1105/
+  - https://lolbas-project.github.io/lolbas/Binaries/Certutil/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1105/T1105.md
+  - https://github.com/enak223/project-tripwire
+author: Eliezer Fuentes
+date: 2026/12/05
+tags:
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  certutil:
+    OriginalFileName: 'CertUtil.exe'
+  download_url:
+    CommandLine|contains:
+      - 'http://'
+      - 'https://'
+      - 'ftp://'
+  download_form:
+    CommandLine|contains:
+      - '-urlcache -f'
+      - '-verifyctl'
+  condition: certutil and (download_url or download_form)
+falsepositives:
+  - Rare administrative or scripted use of certutil to retrieve a certificate or CTL from a URL
+level: high

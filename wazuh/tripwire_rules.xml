@@ -350,4 +350,31 @@
     <group>defense_evasion,log_clearing,</group>
   </rule>
 
+  <!-- T1105 — Command and Control: Ingress Tool Transfer (certutil download, Sysmon event 1) -->
+  <!-- certutil is a living-off-the-land binary: -urlcache -f / -verifyctl fetch a file from a URL.
+       Stock 92075 catches only downloads whose command line ends in .dll/.exe; 101034 extends that to
+       any extension (attackers often save as .txt/.log, then rename). 101033 enriches the stock strong
+       case. 101034 requires a URL or the -f download form, so a benign "certutil -urlcache *" cache
+       listing does not alert. Both match the command line, so they fire whether or not the download
+       succeeds, and certutil is identified by originalFileName (PE metadata), so renaming does not evade.
+       Baseline: no certutil/curl/wget/bitsadmin ran on win11-workstation in 6 months of Sysmon history. -->
+  <rule id="101033" level="12">
+    <if_sid>92075</if_sid>
+    <description>Tripwire [T1105]: certutil downloaded a binary (.exe/.dll) from a URL — $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+    <group>command_control,ingress_tool_transfer,lolbin,</group>
+  </rule>
+
+  <rule id="101034" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)certutil\.exe</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(https?://|ftp://|-urlcache\s+-f\b|-verifyctl\b)</field>
+    <description>Tripwire [T1105]: certutil fetched a file from a URL by $(win.eventdata.image) — $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+    <group>command_control,ingress_tool_transfer,lolbin,</group>
+  </rule>
 </group>

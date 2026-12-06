@@ -1,0 +1,58 @@
+[
+  {
+    "timestamp": "2026-12-06T01:14:05.286+0000",
+    "rule": {
+      "id": "101034",
+      "level": 12,
+      "description": "Tripwire [T1105]: certutil fetched a file from a URL by C:\\\\Windows\\\\System32\\\\certutil.exe — \\\"C:\\\\WINDOWS\\\\system32\\\\certutil.exe\\\" -urlcache https://www.msftconnecttest.com/connecttest.txt",
+      "mitre": {
+        "id": [
+          "T1105"
+        ],
+        "tactic": [
+          "Command and Control"
+        ],
+        "technique": [
+          "Ingress Tool Transfer"
+        ]
+      },
+      "groups": [
+        "tripwire",
+        "command_control",
+        "ingress_tool_transfer",
+        "lolbin"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "win11-workstation",
+      "ip": "192.168.248.129"
+    },
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "location": "EventChannel",
+    "data": {
+      "win": {
+        "system": {
+          "providerName": "Microsoft-Windows-Sysmon",
+          "eventID": "1",
+          "systemTime": "2026-12-06T01:14:04.2793180Z",
+          "channel": "Microsoft-Windows-Sysmon/Operational",
+          "computer": "WIN11-LAB"
+        },
+        "eventdata": {
+          "utcTime": "2026-12-06 01:14:04.268",
+          "processId": "4760",
+          "image": "C:\\\\Windows\\\\System32\\\\certutil.exe",
+          "originalFileName": "CertUtil.exe",
+          "commandLine": "\\\"C:\\\\WINDOWS\\\\system32\\\\certutil.exe\\\" -urlcache https://www.msftconnecttest.com/connecttest.txt",
+          "parentImage": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+          "parentCommandLine": "\\\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\\"",
+          "integrityLevel": "High",
+          "user": "WIN11-LAB\\\\labadmin"
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,1 @@
+OriginalFileName="CertUtil.exe" (CommandLine IN ("*http://*", "*https://*", "*ftp://*") OR CommandLine IN ("*-urlcache -f*", "*-verifyctl*"))

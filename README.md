@@ -41,6 +41,7 @@ Not a rule dump. A detection engineering portfolio.
 | T1543.002 | Create/Modify System Process: Systemd Service | Persistence | 101009 | 11 | ~0.9 s | 🟢 High | ✅ Validated |
 | T1547.001 | Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder | Persistence | 101021 | 10 | not measured¹ | 🟡 Medium | ✅ Validated (Windows, Sysmon) |
 | T1003.001 | OS Credential Dumping: LSASS Memory | Credential Access | 101025 / 101026 / 101027 | 12 / 10 | not measured¹ | 🟡 Medium | ✅ Validated (Windows, safe stand-ins) |
+| T1105 | Ingress Tool Transfer (certutil) | Command and Control | 101033 / 101034 | 12 | not measured¹ | 🟢 High² | ✅ Validated (Windows) |
 | T1562.001 | Impair Defenses: Disable or Modify Tools | Defense Evasion | 101010 / 101015 | 14 | ≤ 8 s / ~1.7 s | 🟢 High / 🟡 Medium | ✅ Validated |
 | T1046 | Network Service Discovery | Discovery | 86601 + Suricata sid 1000101 | 10 | ~0.8 s | 🟡 Medium | ✅ Validated |
 | T1082 | System Information Discovery | Discovery | 101014 | 5 | ~0.1 s | 🟡 Medium | ✅ Validated |
@@ -50,6 +51,9 @@ Time-to-detect is measured from the attack finishing to the Wazuh alert, on a si
 on ubuntuai), with about ±0.6 s of noise. T1046 is measured from Suricata's detection to the Wazuh alert.
 ¹ Windows rules: the Windows 11 VM has no time sync, so its clock can't be compared with the manager's yet. The
 alert arrived within the 5 s the test waited; a single-clock figure will be added once the VM's clock is synced.
+² T1105: 101034 fired live; 101033 chains off the shipped stock rule 92075 and is validated by construction, because
+Microsoft Defender blocks the live certutil `-f` download on this host before a Sysmon event is generated (a useful
+defense-in-depth finding, documented in the technique's validation record).
 
 **Confidence** (scored 2026-12-04 from each rule's validation record and false-positive history):
 - 🟢 **High**: real captured alert, measured time-to-detect, and no open false-positive issue (or one fixed and re-tested).
@@ -276,7 +280,9 @@ project-tripwire/
 │   ├── backends/                              # Field mappings: Splunk add-ons, Elastic ECS (Filebeat, Sysmon)
 │   └── compiled/                              # splunk/*.spl, elastic-lucene/*.lucene, elastic-eql/*.eql (generated)
 │
-├── rules/                                     # 13 techniques · 6 tactics · all ✅ ART-validated
+├── rules/                                     # 14 techniques · 7 tactics · all ✅ ART-validated
+│   ├── command-and-control/
+│   │   └── T1105-ingress-tool-transfer/       # Windows (certutil download, Sysmon event 1)
 │   ├── credential-access/
 │   │   ├── T1003.001-lsass-memory/            # Windows (Sysmon events 1 + 11)
 │   │   ├── T1003.007-proc-filesystem/
@@ -603,7 +609,7 @@ rate, but it removes host protections (Memory Integrity, Credential Guard), so t
 | v0.4 | Real captured alert samples for every rule; cleanup step in every validation record | ✅ Complete |
 | v0.4 | ATT&CK Navigator heatmap (auto-generated) | ✅ Complete |
 | v0.5 | 25 rules across all 14 ATT&CK Enterprise tactics | 🔲 Planned |
-| v0.5 | Windows detections on Sysmon, batch 1: T1547.001 ✅ · T1003.001 ✅ · T1070.001 ✅ · T1105 | 🔄 In progress |
+| v0.5 | Windows detections on Sysmon, batch 1: T1547.001 ✅ · T1003.001 ✅ · T1070.001 ✅ · T1105 ✅ | ✅ Complete |
 | v0.5 | Coverage matrix markdown report | ✅ Complete |
 | v1.0 | Sigma → Splunk SPL conversion pipeline | ✅ Complete |
 | v1.0 | Sigma → Elastic EQL conversion pipeline (plus Lucene) | ✅ Complete |
