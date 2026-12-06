@@ -44,8 +44,25 @@ process-creation event, so a single `wevtutil cl Security` raised both 101030 an
   the descriptions reference `subjectUserName` and, for 104, the `channel` name.
 
 ## Time-to-Detect
-**Not measured on a single clock** (the Windows 11 VM has no time sync). In practice each alert was in
-`alerts.json` within a second or two of the command.
+Measured 2026-12-06 from **ubuntuai**: the command was sent to the workstation over SSH (key login as the local
+administrator, high integrity, one shared connection via `ControlMaster`), and ubuntuai recorded the time just
+**before** sending it and just **after** it returned. The alert time is the manager's `timestamp`, also on ubuntuai,
+so all three times come from one clock and the Windows VM's own clock (never synced) is not used. The true
+time-to-detect lies between *alert − end* and *alert − start*. When the alert lands before the command has
+returned, only the upper bound is known.
+
+| Test | Rule | Start (UTC) | End (UTC) | Alert (UTC) | Time-to-detect |
+|---|---|---|---|---|---|
+| `wevtutil cl Security` (1102) | 101030 | 02:38:58.291 | 02:38:58.356 | 02:38:58.347 | **≤ 0.06 s** (alert before the command returned) |
+| same command (process) | 101032 | 02:38:58.291 | 02:38:58.356 | 02:38:59.313 | **0.96–1.02 s** |
+| `wevtutil cl TripwireTest` (104) | 101031 | 03:16:31.580 | 03:16:31.633 | 03:16:31.626 | **≤ 0.05 s** (alert before the command returned) |
+| same command (process) | 101032 | 03:16:31.580 | 03:16:31.633 | 03:16:32.341 | **0.71–0.76 s** |
+
+The EventLog-service alerts (1102, 104) arrive faster than the Sysmon process alert for the same command.
+The Security log was cleared twice that night as part of these runs (copies of earlier events are on the
+manager). One 101031 run was discarded: ubuntuai's clock stepped backwards during it (end earlier than
+start) while VMware Tools time sync was briefly turned off; see the README's Timekeeping caveat.
+The throwaway `TripwireTest` log was removed afterwards (`Remove-EventLog -LogName TripwireTest`, succeeded).
 
 ---
 

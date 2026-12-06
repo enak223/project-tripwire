@@ -34,14 +34,14 @@ Not a rule dump. A detection engineering portfolio.
 |-----------|------|--------|---------|-------|----------------|------------|--------|
 | T1003.007 | OS Credential Dumping: /proc Filesystem | Credential Access | 101001 | 12 | ~0.4–1.5 s | 🟡 Medium | ✅ Validated |
 | T1136.001 | Create Account: Local Account | Persistence | 101002 | 10 | ~1.2 s | 🟢 High | ✅ Validated |
-| T1070.001 | Indicator Removal: Clear Windows Event Logs | Defense Evasion | 101030 / 101031 / 101032 | 12 / 10 | not measured¹ | 🟢 High | ✅ Validated (Windows) |
+| T1070.001 | Indicator Removal: Clear Windows Event Logs | Defense Evasion | 101030 / 101031 / 101032 | 12 / 10 | ≤ 0.06 s / ≤ 0.05 s / 0.7–1.0 s¹ | 🟢 High | ✅ Validated (Windows) |
 | T1070.003 | Indicator Removal: Clear Command History | Defense Evasion | 101004 | 9 | ~0.5 s | 🟡 Medium | ✅ Validated (incl. negative test) |
 | T1053.003 | Scheduled Task/Job: Cron | Execution / Persistence | 101005 | 10 | ~0.6 s | 🟢 High | ✅ Validated |
 | T1110.001 | Brute Force: Password Guessing (SSH) | Credential Access | 101006 / 101007 | 14 | ~1 s | 🟢 High | ✅ Validated |
 | T1543.002 | Create/Modify System Process: Systemd Service | Persistence | 101009 | 11 | ~0.9 s | 🟢 High | ✅ Validated |
-| T1547.001 | Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder | Persistence | 101021 | 10 | not measured¹ | 🟡 Medium | ✅ Validated (Windows, Sysmon) |
-| T1003.001 | OS Credential Dumping: LSASS Memory | Credential Access | 101025 / 101026 / 101027 | 12 / 10 | not measured¹ | 🟡 Medium | ✅ Validated (Windows, safe stand-ins) |
-| T1105 | Ingress Tool Transfer (certutil) | Command and Control | 101033 / 101034 | 12 | not measured¹ | 🟢 High² | ✅ Validated (Windows) |
+| T1547.001 | Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder | Persistence | 101021 | 10 | 0.9–1.0 s¹ | 🟡 Medium | ✅ Validated (Windows, Sysmon) |
+| T1003.001 | OS Credential Dumping: LSASS Memory | Credential Access | 101025 / 101026 / 101027 | 12 / 10 | 0.9–1.0 s / 1.0–1.1 s / 0.7–1.0 s¹ | 🟡 Medium | ✅ Validated (Windows, safe stand-ins) |
+| T1105 | Ingress Tool Transfer (certutil) | Command and Control | 101033 / 101034 | 12 | — / 0.9–1.0 s¹ | 🟢 High² | ✅ Validated (Windows) |
 | T1562.001 | Impair Defenses: Disable or Modify Tools | Defense Evasion | 101010 / 101015 | 14 | ≤ 8 s / ~1.7 s | 🟢 High / 🟡 Medium | ✅ Validated |
 | T1046 | Network Service Discovery | Discovery | 86601 + Suricata sid 1000101 | 10 | ~0.8 s | 🟡 Medium | ✅ Validated |
 | T1082 | System Information Discovery | Discovery | 101014 | 5 | ~0.1 s | 🟡 Medium | ✅ Validated |
@@ -49,8 +49,10 @@ Not a rule dump. A detection engineering portfolio.
 
 Time-to-detect is measured from the attack finishing to the Wazuh alert, on a single clock (both taken
 on ubuntuai), with about ±0.6 s of noise. T1046 is measured from Suricata's detection to the Wazuh alert.
-¹ Windows rules: the Windows 11 VM has no time sync, so its clock can't be compared with the manager's yet. The
-alert arrived within the 5 s the test waited; a single-clock figure will be added once the VM's clock is synced.
+¹ Windows rules (measured 2026-12-06): the test was sent from ubuntuai over SSH and ubuntuai recorded the time just
+before and just after it, so the alert time can be bracketed on one clock without using the Windows VM's own clock.
+Each figure is the range *alert − end* to *alert − start*; "≤" means the alert arrived before the SSH command returned.
+101033 has no figure because it has never fired live (see ²).
 ² T1105: 101034 fired live; 101033 chains off the shipped stock rule 92075 and is validated by construction, because
 Microsoft Defender blocks the live certutil `-f` download on this host before a Sysmon event is generated (a useful
 defense-in-depth finding, documented in the technique's validation record).
@@ -575,8 +577,13 @@ in its user-level monitor mode on top of Hyper-V (`Monitor Mode: ULM` in each `v
 In this mode the Linux guests' clocks run about 6.8% fast: VMware reports the timer (TSC) at 4,199.9 MHz, and chrony
 corrects the difference continuously (67,750 ppm on ubuntuai). The guests still use the `tsc` clocksource and chrony
 keeps them close to NTP (6 µs off when checked), so time-to-detect figures are taken on a single clock (ubuntuai) and carry
-about ±0.6 s of noise. VMware Tools periodic time sync is also enabled on ubuntuai. Turning off VBS would likely fix the
-rate, but it removes host protections (Memory Integrity, Credential Guard), so the lab keeps VBS on and documents the drift.
+about ±0.6 s of noise. VMware Tools periodic time sync is also enabled on ubuntuai and ubuntu-webserver, and it is **needed**: on 2026-12-06
+it was turned off on both, and within minutes the clocks fell 3–15 s behind NTP, chrony rejected every source, and
+ubuntu-webserver lost its NTS session. In ULM mode the guest timer rate is not steady, so chrony's fixed frequency
+correction alone cannot keep up; Tools sync was turned back on and chrony restarted. A test run during that
+window recorded an end time earlier than its start (the clock stepped backwards) and was discarded.
+Turning off VBS would likely fix the rate, but it removes host protections (Memory Integrity, Credential Guard),
+so the lab keeps VBS on and documents the drift.
 
 ---
 

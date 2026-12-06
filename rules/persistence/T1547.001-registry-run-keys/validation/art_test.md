@@ -45,14 +45,23 @@ The value points to a file that does not exist, so nothing runs at the next logo
 | Tripwire [T1547.001]: Registry Run key set by reg.exe | 101021 | 10 | 19:59:24.726 |
 
 ## Time-to-Detect
-**Not measured on a single clock yet.** The attack ran on the Windows 11 VM and the alert time comes from
-the Wazuh manager on ubuntuai. The Windows VM has no internet time sync (its time source is the local
-CMOS clock), and the alert was stamped about 2.2 s *before* Sysmon's own event time (19:59:24.726 vs
-19:59:26.960 UTC), which shows the two clocks differ by at least that much. The detection itself was
-immediate in practice: the alert was in `alerts.json` within the 5 seconds the test waited.
+Measured 2026-12-06 from **ubuntuai**: the command was sent to the workstation over SSH (key login as the local
+administrator, high integrity, one shared connection via `ControlMaster`), and ubuntuai recorded the time just
+**before** sending it and just **after** it returned. The alert time is the manager's `timestamp`, also on ubuntuai,
+so all three times come from one clock and the Windows VM's own clock (never synced) is not used. The true
+time-to-detect lies between *alert − end* and *alert − start*. When the alert lands before the command has
+returned, only the upper bound is known.
 
-To measure it properly: sync the VM's clock (or launch the test from ubuntuai), then repeat the test
-and compare both times on one clock, as done for the Linux rules.
+| Rule | Start (UTC) | End (UTC) | Alert (UTC) | Time-to-detect |
+|---|---|---|---|---|
+| 101021 | 02:38:43.588 | 02:38:43.651 | 02:38:44.544 | **0.89–0.96 s** |
+
+The same `reg add` command as above was sent as the SSH command; the value was deleted right after
+(`reg delete ... /f`, confirmed by the command's success).
+
+An earlier run the same night (password login, end time only) gave 0.28 s, which understated the figure
+because Windows' SSH session teardown pushed the end time later. The Windows VM's own clock reads about
+2.2 s ahead of the manager (Sysmon `UtcTime` vs alert time), which is why it is not used.
 
 ---
 
