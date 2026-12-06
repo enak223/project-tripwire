@@ -28,7 +28,7 @@ Not a rule dump. A detection engineering portfolio.
 
 ---
 
-## ✅ Detection Coverage (v0.3 — re-validated 2026-12-02)
+## ✅ Detection Coverage (v0.5 in progress — 14 techniques, updated 2026-12-05)
 
 | Technique | Name | Tactic | Rule ID | Level | Time-to-Detect | Confidence | Status |
 |-----------|------|--------|---------|-------|----------------|------------|--------|
@@ -582,7 +582,7 @@ rate, but it removes host protections (Memory Integrity, Credential Guard), so t
 
 ## 🔐 Security Notes
 
-- Rule IDs in the `101000-101999` range are reserved for Tripwire — no conflict with Wazuh defaults, GhostNet (100600-100699), or NullByte (100500).
+- Rule IDs in the `101000-101999` range are reserved for Tripwire — no conflict with Wazuh defaults, or GhostNet (100600-100699).
 - No credentials, API keys, or host-identifying data committed to the repository.
 - Atomic Red Team tests are run only on owned homelab VMs — never against external or production systems.
 - Suricata local rules use SIDs in the local range (`1000101`) to avoid clashes with Emerging Threats.
