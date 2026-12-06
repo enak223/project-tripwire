@@ -1,0 +1,2 @@
+source="WinEventLog:Security" EventCode=1102
+(Image="*\\wevtutil.exe" (CommandLine IN ("* cl *", "* clear-log *"))) OR CommandLine IN ("*Clear-EventLog*", "*[System.Diagnostics.EventLog]*")

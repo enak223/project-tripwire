@@ -5,7 +5,7 @@ The same data drives two ATT&CK Navigator layers: [`tripwire_navigator.json`](tr
 (ATT&CK v18.1, the IDs Tripwire and Wazuh use) and [`tripwire_navigator_v20.json`](tripwire_navigator_v20.json)
 (current ATT&CK, for the public Navigator). [**View the heatmap in ATT&CK Navigator**](https://mitre-attack.github.io/attack-navigator/#layerURL=https%3A%2F%2Fraw.githubusercontent.com%2Fenak223%2Fproject-tripwire%2Fmain%2Fcoverage%2Ftripwire_navigator_v20.json)
 
-**12 techniques · 16 detection rules · 6 of 14 Enterprise tactics (ATT&CK v18.1)** · 🟢 5 High · 🟡 6 Medium · 🔴 1 Low
+**13 techniques · 19 detection rules · 6 of 14 Enterprise tactics (ATT&CK v18.1)** · 🟢 6 High · 🟡 6 Medium · 🔴 1 Low
 
 Each technique is listed under the tactic folder it lives in. Confidence is the best score among its rules;
 the per-rule scores and reasons are in each RUNBOOK.md.
@@ -34,6 +34,7 @@ the per-rule scores and reasons are in each RUNBOOK.md.
 
 | Technique | Name | Detection rules (level) | Confidence |
 |---|---|---|---|
+| [T1070.001](../rules/defense-evasion/T1070.001-clear-event-logs) | Indicator Removal: Clear Windows Event Logs | 101030 (12), 101031 (10), 101032 (12) | 🟢 High |
 | [T1070.003](../rules/defense-evasion/T1070.003-clear-history) | Indicator Removal: Clear Command History | 101004 (9) | 🟡 Medium |
 | [T1562.001](../rules/defense-evasion/T1562.001-disable-security-tools) | Impair Defenses: Disable or Modify Tools | 101010 (14), 101015 (14) | 🟢 High (101010) / 🟡 Medium (101015) |
 

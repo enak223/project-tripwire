@@ -1,0 +1,160 @@
+[
+  {
+    "timestamp": "2026-12-06T00:46:27.078+0000",
+    "rule": {
+      "id": "101030",
+      "level": 12,
+      "description": "Tripwire [T1070.001]: Windows Security audit log was cleared (event 1102) by labadmin",
+      "mitre": {
+        "id": [
+          "T1070.001"
+        ],
+        "tactic": [
+          "Defense Evasion"
+        ],
+        "technique": [
+          "Clear Windows Event Logs"
+        ]
+      },
+      "groups": [
+        "tripwire",
+        "defense_evasion",
+        "log_clearing"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "win11-workstation",
+      "ip": "192.168.248.129"
+    },
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "location": "EventChannel",
+    "data": {
+      "win": {
+        "system": {
+          "providerName": "Microsoft-Windows-Eventlog",
+          "eventID": "1102",
+          "systemTime": "2026-12-06T00:46:28.0128008Z",
+          "channel": "Security",
+          "computer": "WIN11-LAB"
+        },
+        "logFileCleared": {
+          "subjectUserSid": "S-1-5-21-<redacted>-1001",
+          "subjectUserName": "labadmin",
+          "subjectDomainName": "WIN11-LAB",
+          "subjectLogonId": "0x425248",
+          "clientProcessId": "9984",
+          "clientProcessStartKey": "12103423998559401"
+        }
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-06T00:31:19.798+0000",
+    "rule": {
+      "id": "101031",
+      "level": 10,
+      "description": "Tripwire [T1070.001]: Windows event log \"TripwireTest\" was cleared (System event 104) by labadmin",
+      "mitre": {
+        "id": [
+          "T1070.001"
+        ],
+        "tactic": [
+          "Defense Evasion"
+        ],
+        "technique": [
+          "Clear Windows Event Logs"
+        ]
+      },
+      "groups": [
+        "tripwire",
+        "defense_evasion",
+        "log_clearing"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "win11-workstation",
+      "ip": "192.168.248.129"
+    },
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "location": "EventChannel",
+    "data": {
+      "win": {
+        "system": {
+          "providerName": "Microsoft-Windows-Eventlog",
+          "eventID": "104",
+          "systemTime": "2026-12-06T00:31:20.5980616Z",
+          "channel": "System",
+          "computer": "WIN11-LAB"
+        },
+        "logFileCleared": {
+          "subjectUserName": "labadmin",
+          "subjectDomainName": "WIN11-LAB",
+          "channel": "TripwireTest",
+          "clientProcessId": "9888",
+          "clientProcessStartKey": "12103423998559396"
+        }
+      }
+    }
+  },
+  {
+    "timestamp": "2026-12-06T00:31:20.722+0000",
+    "rule": {
+      "id": "101032",
+      "level": 12,
+      "description": "Tripwire [T1070.001]: Event-log clearing command run by C:\\\\Windows\\\\System32\\\\wevtutil.exe: \\\"C:\\\\WINDOWS\\\\system32\\\\wevtutil.exe\\\" cl TripwireTest",
+      "mitre": {
+        "id": [
+          "T1070.001"
+        ],
+        "tactic": [
+          "Defense Evasion"
+        ],
+        "technique": [
+          "Clear Windows Event Logs"
+        ]
+      },
+      "groups": [
+        "tripwire",
+        "defense_evasion",
+        "log_clearing"
+      ]
+    },
+    "agent": {
+      "id": "002",
+      "name": "win11-workstation",
+      "ip": "192.168.248.129"
+    },
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "location": "EventChannel",
+    "data": {
+      "win": {
+        "system": {
+          "providerName": "Microsoft-Windows-Sysmon",
+          "eventID": "1",
+          "systemTime": "2026-12-06T00:31:20.5891453Z",
+          "channel": "Microsoft-Windows-Sysmon/Operational",
+          "computer": "WIN11-LAB"
+        },
+        "eventdata": {
+          "utcTime": "2026-12-06 00:31:20.584",
+          "processId": "9888",
+          "image": "C:\\\\Windows\\\\System32\\\\wevtutil.exe",
+          "originalFileName": "wevtutil.exe",
+          "commandLine": "\\\"C:\\\\WINDOWS\\\\system32\\\\wevtutil.exe\\\" cl TripwireTest",
+          "parentImage": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+          "parentCommandLine": "\\\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\\"",
+          "integrityLevel": "High",
+          "user": "WIN11-LAB\\\\labadmin"
+        }
+      }
+    }
+  }
+]

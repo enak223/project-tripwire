@@ -34,6 +34,7 @@ Not a rule dump. A detection engineering portfolio.
 |-----------|------|--------|---------|-------|----------------|------------|--------|
 | T1003.007 | OS Credential Dumping: /proc Filesystem | Credential Access | 101001 | 12 | ~0.4–1.5 s | 🟡 Medium | ✅ Validated |
 | T1136.001 | Create Account: Local Account | Persistence | 101002 | 10 | ~1.2 s | 🟢 High | ✅ Validated |
+| T1070.001 | Indicator Removal: Clear Windows Event Logs | Defense Evasion | 101030 / 101031 / 101032 | 12 / 10 | not measured¹ | 🟢 High | ✅ Validated (Windows) |
 | T1070.003 | Indicator Removal: Clear Command History | Defense Evasion | 101004 | 9 | ~0.5 s | 🟡 Medium | ✅ Validated (incl. negative test) |
 | T1053.003 | Scheduled Task/Job: Cron | Execution / Persistence | 101005 | 10 | ~0.6 s | 🟢 High | ✅ Validated |
 | T1110.001 | Brute Force: Password Guessing (SSH) | Credential Access | 101006 / 101007 | 14 | ~1 s | 🟢 High | ✅ Validated |
@@ -275,12 +276,13 @@ project-tripwire/
 │   ├── backends/                              # Field mappings: Splunk add-ons, Elastic ECS (Filebeat, Sysmon)
 │   └── compiled/                              # splunk/*.spl, elastic-lucene/*.lucene, elastic-eql/*.eql (generated)
 │
-├── rules/                                     # 12 techniques · 6 tactics · all ✅ ART-validated
+├── rules/                                     # 13 techniques · 6 tactics · all ✅ ART-validated
 │   ├── credential-access/
 │   │   ├── T1003.001-lsass-memory/            # Windows (Sysmon events 1 + 11)
 │   │   ├── T1003.007-proc-filesystem/
 │   │   └── T1110.001-brute-force/
 │   ├── defense-evasion/
+│   │   ├── T1070.001-clear-event-logs/        # Windows (events 1102 / 104 / Sysmon 1)
 │   │   ├── T1070.003-clear-history/
 │   │   └── T1562.001-disable-security-tools/
 │   ├── discovery/
@@ -601,7 +603,7 @@ rate, but it removes host protections (Memory Integrity, Credential Guard), so t
 | v0.4 | Real captured alert samples for every rule; cleanup step in every validation record | ✅ Complete |
 | v0.4 | ATT&CK Navigator heatmap (auto-generated) | ✅ Complete |
 | v0.5 | 25 rules across all 14 ATT&CK Enterprise tactics | 🔲 Planned |
-| v0.5 | Windows detections on Sysmon, batch 1: T1547.001 ✅ · T1003.001 ✅ · T1070.001 · T1105 | 🔄 In progress |
+| v0.5 | Windows detections on Sysmon, batch 1: T1547.001 ✅ · T1003.001 ✅ · T1070.001 ✅ · T1105 | 🔄 In progress |
 | v0.5 | Coverage matrix markdown report | ✅ Complete |
 | v1.0 | Sigma → Splunk SPL conversion pipeline | ✅ Complete |
 | v1.0 | Sigma → Elastic EQL conversion pipeline (plus Lucene) | ✅ Complete |

@@ -1,0 +1,2 @@
+any where winlog.channel:"Security" and event.code:"1102"
+any where (process.executable:"*\\wevtutil.exe" and (process.command_line like~ ("* cl *", "* clear-log *"))) or (process.command_line like~ ("*Clear-EventLog*", "*[System.Diagnostics.EventLog]*"))

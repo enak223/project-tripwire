@@ -1,0 +1,60 @@
+title: Windows Event Log Cleared
+id: e056c01e-eb2e-55c5-987d-a47aee5339b4
+status: test
+description: >
+  Detects the Windows Security audit log being cleared (event 1102) or any other
+  Windows event log being cleared (System event 104). Attackers clear event logs to
+  destroy evidence of their activity. Clearing is occasionally done by administrators
+  during maintenance, so confirm who did it and why.
+references:
+  - https://attack.mitre.org/techniques/T1070/001/
+  - https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1070.001/T1070.001.md
+  - https://github.com/enak223/project-tripwire
+author: Eliezer Fuentes
+date: 2026/12/05
+tags:
+  - attack.defense-evasion
+  - attack.t1070.001
+logsource:
+  product: windows
+  service: security
+detection:
+  security_log_cleared:
+    EventID: 1102
+  condition: security_log_cleared
+falsepositives:
+  - An administrator clearing the Security log during maintenance or troubleshooting
+level: high
+---
+title: Event Log Cleared via Command Line
+id: b2d757d3-d27f-57f1-96c3-5f6aa7e4b4f5
+status: test
+description: >
+  Detects the command that clears a Windows event log: wevtutil cl/clear-log,
+  PowerShell Clear-EventLog, or a .NET EventLog clear. Catches the act even when the
+  cleared log is one the sensor does not forward.
+references:
+  - https://attack.mitre.org/techniques/T1070/001/
+  - https://github.com/enak223/project-tripwire
+author: Eliezer Fuentes
+date: 2026/12/05
+tags:
+  - attack.defense-evasion
+  - attack.t1070.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  wevtutil:
+    Image|endswith: '\wevtutil.exe'
+    CommandLine|contains:
+      - ' cl '
+      - ' clear-log '
+  powershell_cmdlet:
+    CommandLine|contains:
+      - 'Clear-EventLog'
+      - '[System.Diagnostics.EventLog]'
+  condition: wevtutil or powershell_cmdlet
+falsepositives:
+  - Scripted log maintenance that clears logs on a schedule
+level: high

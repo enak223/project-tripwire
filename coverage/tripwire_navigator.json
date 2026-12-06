@@ -61,6 +61,19 @@
       ]
     },
     {
+      "techniqueID": "T1070.001",
+      "score": 3,
+      "color": "#66bb6a",
+      "comment": "Wazuh rules: 101030 (level 12), 101031 (level 10), 101032 (level 12). Confidence: High. All three rules fired on live events (a real log clear produced 1102 and 104; the clearing command produced the Sysmon event-1 alert). Time-to-detect is not on a single clock (the Windows 11 VM has no time sync), but the detections themselves are confirmed.",
+      "enabled": true,
+      "links": [
+        {
+          "label": "Rule folder",
+          "url": "https://github.com/enak223/project-tripwire/tree/main/rules/defense-evasion/T1070.001-clear-event-logs"
+        }
+      ]
+    },
+    {
       "techniqueID": "T1070.003",
       "score": 2,
       "color": "#ffca28",
