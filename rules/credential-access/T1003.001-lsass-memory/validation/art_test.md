@@ -58,9 +58,26 @@ logged (the command was cut off before `MiniDump`), and no Tripwire alert fired 
 full `MiniDump` keyword or the `#24` ordinal, so a partial or benign comsvcs load does not trigger it.
 
 ## Time-to-Detect
-**Not measured on a single clock.** The commands ran on the Windows 11 VM and the alert times come from
-the Wazuh manager on ubuntuai; the VM has no time sync (local CMOS clock), so the two clocks cannot be
-compared yet. In practice each alert was in `alerts.json` within a second or two of the command.
+Measured 2026-12-06 from **ubuntuai**: the command was sent to the workstation over SSH (key login as the local
+administrator, high integrity, one shared connection via `ControlMaster`), and ubuntuai recorded the time just
+**before** sending it and just **after** it returned. The alert time is the manager's `timestamp`, also on ubuntuai,
+so all three times come from one clock and the Windows VM's own clock (never synced) is not used. The true
+time-to-detect lies between *alert − end* and *alert − start*. When the alert lands before the command has
+returned, only the upper bound is known.
+
+| Rule | Start (UTC) | End (UTC) | Alert (UTC) | Time-to-detect |
+|---|---|---|---|---|
+| 101025 | 02:13:49.691 | 02:13:49.758 | 02:13:50.674 | **0.92–0.98 s** |
+| 101026 | 02:14:49.364 | 02:14:49.428 | 02:14:50.439 | **1.01–1.08 s** |
+| 101027 | 02:36:51.337 | 02:36:51.598 | 02:36:52.332 | **0.73–1.00 s** (new file `C:\temp\ttd_<n>.dmp`) |
+
+### Finding: an overwritten `.dmp` is not seen
+The first 101027 run wrote to `C:\temp\harmless_tripwire_test.dmp`, which was **still on disk from the
+2026-12-05 validation** (its cleanup had not been run). No alert fired, and Sysmon on the workstation had
+**no event 11** for it, although other event 11s were logged in the same minutes and the loaded config
+(`C:\Tools\Sysmon\sysmonconfig.xml`, line 496) includes `.dmp`. A brand-new file name fired 101027, and
+overwriting that same new file again produced no second alert. So on this host, writing over an existing
+`.dmp` file does not produce event 11, and 101027 misses it. This is recorded as a known gap in the RUNBOOK.
 
 ---
 
@@ -283,3 +300,7 @@ are how Wazuh stores Windows paths in EventChannel fields. All three were raised
 **Cleanup command:** `Remove-Item C:\temp\harmless_tripwire_test.dmp -Force`
 
 **Note:** deleting the file is Sysmon event 23 (FileDelete), not event 11, so the cleanup is not expected to raise 101027.
+
+**Checked on win11-workstation, 2026-12-06:** the cleanup above had *not* been run after the 2026-12-05 test; the file
+was found and deleted at 02:37 UTC, together with the `ttd_<n>.dmp` file from the time-to-detect run
+(`del ... & echo cleanup-ok` → `cleanup-ok`).

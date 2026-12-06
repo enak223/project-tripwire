@@ -49,8 +49,19 @@ against realistic command lines.
 | certutil `-urlcache -f` download attempt | (none) | — | **Blocked by Defender pre-execution; no Sysmon event 1** |
 
 ## Time-to-Detect
-**Not measured on a single clock** (the Windows 11 VM has no time sync). The 101034 alert was in
-`alerts.json` within a second or two of the command.
+Measured 2026-12-06 from **ubuntuai**: the command was sent to the workstation over SSH (key login as the local
+administrator, high integrity, one shared connection via `ControlMaster`), and ubuntuai recorded the time just
+**before** sending it and just **after** it returned. The alert time is the manager's `timestamp`, also on ubuntuai,
+so all three times come from one clock and the Windows VM's own clock (never synced) is not used. The true
+time-to-detect lies between *alert − end* and *alert − start*. When the alert lands before the command has
+returned, only the upper bound is known.
+
+| Rule | Start (UTC) | End (UTC) | Alert (UTC) | Time-to-detect |
+|---|---|---|---|---|
+| 101034 | 02:38:04.815 | 02:38:04.920 | 02:38:05.823 | **0.90–1.01 s** |
+
+Same read-only command as above (`certutil -urlcache <url>`). 101033 has no figure: it has never fired live
+(Defender blocks the `-f` download first).
 
 ---
 

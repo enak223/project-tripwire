@@ -34,6 +34,12 @@ sudo docker exec single-node-wazuh.manager-1 grep '"id":"101002"' /var/ossec/log
 - When a test must run from another host (Hydra from Kali for T1110.001), say so in the record and label
   the figure as approximate.
 - For frequency rules, note which event triggered the alert (101007 fired on the **8th** failed password).
+- **Windows targets:** the Windows VM's clock is not synced, so send the test from ubuntuai over SSH and take a
+  time **before and after** it. Use key login and a shared connection (an `ssh win11` host entry with
+  `ControlMaster auto` / `ControlPersist`) so a password prompt or connection setup doesn't sit inside the window.
+  Report *alert − end* to *alert − start*; if the alert arrives before the command returns, report "≤ end − start".
+- If the end time comes out **earlier** than the start time, the clock stepped during the test. Discard the run
+  and check `vmware-toolbox-cmd timesync status` and `chronyc sources` (see the README's Timekeeping caveat).
 
 ## 3. Capture the real alert
 
