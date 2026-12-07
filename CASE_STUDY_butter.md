@@ -106,7 +106,7 @@ sudo chmod 600 /root/.bash_history
 sudo chown root:root /root/.bash_history
 ```
 
-The accounts were later deleted. As of December 2, 2026, `butter`, `evil_user` and `art` no longer exist.
+The accounts were later deleted, on July 4, 2026, by an Atomic Red Team cleanup run (see [How the Accounts Were Removed](#how-the-accounts-were-removed-july-4-2026)). As of December 2, 2026, `butter`, `evil_user` and `art` no longer exist.
 
 ---
 
@@ -155,8 +155,43 @@ ART default; that can no longer be checked because the account has been deleted.
 
 **Conclusion:** no intruder. On June 14, 2026, I ran a set of Atomic Red Team tests on ubuntu-webserver
 as root, before the Wazuh agent was deployed and before Tripwire's first commit (June 19). The cleanup
-commands were never run. A week later I found the leftovers, didn't recognize them and investigated
-them as an attack.
+commands were not run that day. A week later I found the leftovers, didn't recognize them and investigated
+them as an attack. A cleanup run on July 4 later removed the accounts, but not the root cron job (below).
+
+---
+
+## How the Accounts Were Removed (July 4, 2026)
+
+On December 7, 2026, a Velociraptor `Linux.Sys.Users` collection from ubuntu-webserver confirmed that
+none of the three accounts existed, and the host's `auth.log` (about four weeks of retention) had no
+record of their removal. Wazuh did. Searching `wazuh-alerts-*` for the account names on this agent
+returned the deletions, caught by stock rule **5903** ("Group (or user) deleted from the system"):
+
+```
+2026-07-04 13:23:31 UTC  userdel[54574]: delete user 'art'
+2026-07-04 13:24:41 UTC  userdel[55038]: delete user 'evil_user'
+2026-07-04 13:24:42 UTC  userdel[55044]: delete user 'butter'
+```
+
+The `sudo` alerts from the minutes before show what ran them:
+
+```
+13:22:21  u-webserver : TTY=/dev/pts/0 ; USER=root ; COMMAND=/snap/bin/pwsh -Command Import-Module Invoke-AtomicRedTeam; Invoke-AtomicTest All -PathToAtomicsFolder /…
+13:22:33  root : COMMAND=/usr/sbin/rmmod T1014
+13:22:42  root : COMMAND=/usr/sbin/modprobe -r diamorphine
+13:23:00  root : COMMAND=/usr/bin/rm /etc/rc.common
+```
+
+The alert truncates the full `Invoke-AtomicTest` command line, but every command it ran is an ART
+**cleanup** step (unloading the T1014 rootkit test modules, removing `/etc/rc.common`, then the
+`userdel` calls). So the accounts were removed by my own ART cleanup run, by my `u-webserver` account.
+
+That run did **not** remove the root cron job, which was still there on December 2. The likely reason
+is the T1053.003 cleanup itself: it restores the crontab from `/tmp/notevil`, and `/tmp` had already been
+cleared by reboots, so the cleanup had nothing to restore from.
+
+This is the coverage point from the original analysis, proven: the host's own logs had rotated, but the
+SIEM still held the deletion events five months later.
 
 ---
 
@@ -236,4 +271,4 @@ my original write-up and made verified cleanup a required step in every test rec
 
 ---
 
-*Discovered: June 21, 2026 · Re-investigated and attributed: December 2, 2026 · ubuntu-webserver (192.168.248.139) · Project Tripwire homelab*
+*Discovered: June 21, 2026 · Re-investigated and attributed: December 2, 2026 · Account removal traced: December 7, 2026 · ubuntu-webserver (192.168.248.139) · Project Tripwire homelab*
