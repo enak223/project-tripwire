@@ -3,7 +3,7 @@
 **Level:** 12 (High) | **Tactic:** Credential Access
 **Platform:** Windows | **Log Source:** Sysmon event 1 (process creation) and event 11 (file creation) -> Wazuh EventChannel
 
-**Confidence:** 🟡 Medium. All four detection rules fired on live events (101025, 101026, 101027), and a truncated comsvcs load correctly produced no alert. But the positive tests used safe stand-ins (a benign command line carrying the pattern, and a text file named `.dmp`), not a real LSASS dump, because the workstation runs LSA protection and Defender. Time-to-detect is not measured on a single clock (the Windows 11 VM has no time sync).
+**Confidence:** 🟢 High (101025) / 🟡 Medium (101026, 101027). 101025 was validated 2026-12-07 with a **real** comsvcs LSASS dump: the genuine `rundll32 … comsvcs.dll, MiniDump <lsass_pid>` ran (Defender's `HackTool:PowerShell/Lsassdump.A` and `HackTool:Win32/DumpLsass.H` allowed only for the test, removed after) and fired at level 12, while LSA protection blocked the memory read so no credentials were taken. 101026's pattern was also satisfied by that real command line (101025 won the alert); 101027 keeps its stand-in validation, since a blocked dump writes no `.dmp`. A truncated comsvcs load correctly produced no alert. Time-to-detect measured on one clock from ubuntuai.
 
 ---
 
