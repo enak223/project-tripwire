@@ -1,6 +1,6 @@
 <!-- Tripwire Rule: T1105 — Ingress Tool Transfer (certutil download) -->
 <!-- Rule IDs: 101033 (via stock 92075, .exe/.dll downloads), 101034 (any-extension certutil URL fetch) | Level: 12 | Tactic: Command and Control -->
-<!-- Validated: 101034 live; 101033 by construction (Defender blocks the live -f download) | Platform: Windows (win11-workstation 192.168.248.129) -->
+<!-- Validated: 101034 and 101033 live (101033 with a one-off Defender allow for Ceprolad.A) | Platform: Windows (win11-workstation 192.168.248.129) -->
 <!-- Sysmon event 1 (process creation); certutil identified by originalFileName so renaming does not evade -->
 
 <group name="tripwire,">

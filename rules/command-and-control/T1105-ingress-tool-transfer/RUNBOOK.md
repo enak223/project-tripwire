@@ -3,7 +3,7 @@
 **Level:** 12 (High) | **Tactic:** Command and Control
 **Platform:** Windows | **Log Source:** Sysmon event 1 (process creation) -> Wazuh EventChannel
 
-**Confidence:** 🟢 High for 101034 (fired live). 🟡 Medium for 101033 — it chains off a shipped stock rule but could not be fired live, because Defender blocks the `-f` download on this host. Time-to-detect not measured on a single clock (the VM has no time sync).
+**Confidence:** 🟢 High (101033, 101034). Both fired live with real captured alerts: 101034 on 2026-12-05, 101033 on 2026-12-07 (the `-f` download needed a one-off Defender allow for `Trojan:Win32/Ceprolad.A`, removed right after). Time-to-detect measured on one clock from ubuntuai: 101034 0.90–1.01 s, 101033 0.85–5.61 s (wide because certutil waited on DNS before returning).
 
 ---
 
@@ -28,7 +28,8 @@ obvious downloader. This maps to ATT&CK T1105, Ingress Tool Transfer.
   download is often blocked *before the process is created*, so no Sysmon event 1 is generated and these
   rules do not fire. That is good defense-in-depth, but it means endpoint AV can hide the event from
   Wazuh. Do not treat the absence of a T1105 alert as proof no download was attempted — check Defender's
-  own log (events 1116/1117) too.
+  own log (events 1116/1117) too. On win11-workstation the block is `Trojan:Win32/Ceprolad.A`
+  (ThreatID 2147726914), a command-line detection that stops the process before it starts.
 - 101034 covers the extensions stock 92075 misses (downloads saved as `.txt`, `.log`, `.tmp` or no
   extension, then renamed).
 - Related LOLBins (curl, wget, bitsadmin) are not covered yet — see the roadmap.
