@@ -25,7 +25,7 @@
       "techniqueID": "T1105",
       "score": 3,
       "color": "#66bb6a",
-      "comment": "Wazuh rules: 101033 (level 12), 101034 (level 12). Confidence: High. 🟡 Medium for 101033 — it chains off a shipped stock rule but could not be fired live, because Defender blocks the `-f` download on this host. Time-to-detect not measured on a single clock (the VM has no time sync).",
+      "comment": "Wazuh rules: 101033 (level 12), 101034 (level 12). Confidence: High (101033, 101034). Both fired live with real captured alerts: 101034 on 2026-12-05, 101033 on 2026-12-07 (the `-f` download needed a one-off Defender allow for `Trojan:Win32/Ceprolad.A`, removed right after). Time-to-detect measured on one clock from ubuntuai: 101034 0.90–1.01 s, 101033 0.85–5.61 s (wide because certutil waited on DNS before returning).",
       "enabled": true,
       "links": [
         {

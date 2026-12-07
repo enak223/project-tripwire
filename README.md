@@ -41,7 +41,7 @@ Not a rule dump. A detection engineering portfolio.
 | T1543.002 | Create/Modify System Process: Systemd Service | Persistence | 101009 | 11 | ~0.9 s | 🟢 High | ✅ Validated |
 | T1547.001 | Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder | Persistence | 101021 | 10 | 0.9–1.0 s¹ | 🟡 Medium | ✅ Validated (Windows, Sysmon) |
 | T1003.001 | OS Credential Dumping: LSASS Memory | Credential Access | 101025 / 101026 / 101027 | 12 / 10 | 0.9–1.0 s / 1.0–1.1 s / 0.7–1.0 s¹ | 🟡 Medium | ✅ Validated (Windows, safe stand-ins) |
-| T1105 | Ingress Tool Transfer (certutil) | Command and Control | 101033 / 101034 | 12 | — / 0.9–1.0 s¹ | 🟢 High² | ✅ Validated (Windows) |
+| T1105 | Ingress Tool Transfer (certutil) | Command and Control | 101033 / 101034 | 12 | 0.85–5.6 s / 0.9–1.0 s¹ | 🟢 High² | ✅ Validated (Windows) |
 | T1562.001 | Impair Defenses: Disable or Modify Tools | Defense Evasion | 101010 / 101015 | 14 | ≤ 8 s / ~1.7 s | 🟢 High / 🟡 Medium | ✅ Validated |
 | T1046 | Network Service Discovery | Discovery | 86601 + Suricata sid 1000101 | 10 | ~0.8 s | 🟡 Medium | ✅ Validated |
 | T1082 | System Information Discovery | Discovery | 101014 | 5 | ~0.1 s | 🟡 Medium | ✅ Validated |
@@ -49,13 +49,13 @@ Not a rule dump. A detection engineering portfolio.
 
 Time-to-detect is measured from the attack finishing to the Wazuh alert, on a single clock (both taken
 on ubuntuai), with about ±0.6 s of noise. T1046 is measured from Suricata's detection to the Wazuh alert.
-¹ Windows rules (measured 2026-12-06): the test was sent from ubuntuai over SSH and ubuntuai recorded the time just
+¹ Windows rules (measured 2026-12-06; T1105 101033 on 2026-12-07): the test was sent from ubuntuai over SSH and ubuntuai recorded the time just
 before and just after it, so the alert time can be bracketed on one clock without using the Windows VM's own clock.
 Each figure is the range *alert − end* to *alert − start*; "≤" means the alert arrived before the SSH command returned.
-101033 has no figure because it has never fired live (see ²).
-² T1105: 101034 fired live; 101033 chains off the shipped stock rule 92075 and is validated by construction, because
-Microsoft Defender blocks the live certutil `-f` download on this host before a Sysmon event is generated (a useful
-defense-in-depth finding, documented in the technique's validation record).
+101033's range is wide because certutil waited about 4.7 s on DNS before returning (see ²).
+² T1105: both rules fired live. Microsoft Defender blocks the certutil `-f` download on this host before a Sysmon event
+is generated (`Trojan:Win32/Ceprolad.A`, a useful defense-in-depth finding), so the 101033 test (2026-12-07) set only that
+threat ID to Allow and removed it right after. Details are in the technique's validation record.
 
 **Confidence** (scored 2026-12-04 from each rule's validation record and false-positive history):
 - 🟢 **High**: real captured alert, measured time-to-detect, and no open false-positive issue (or one fixed and re-tested).

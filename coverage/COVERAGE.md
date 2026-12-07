@@ -57,7 +57,7 @@ the per-rule scores and reasons are in each RUNBOOK.md.
 
 | Technique | Name | Detection rules (level) | Confidence |
 |---|---|---|---|
-| [T1105](../rules/command-and-control/T1105-ingress-tool-transfer) | Ingress Tool Transfer (certutil download) | 101033 (12), 101034 (12) | 🟢 High |
+| [T1105](../rules/command-and-control/T1105-ingress-tool-transfer) | Ingress Tool Transfer (certutil download) | 101033 (12), 101034 (12) | 🟢 High (101033, 101034) |
 
 ## Not yet covered
 
