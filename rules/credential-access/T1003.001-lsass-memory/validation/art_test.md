@@ -19,6 +19,44 @@ This proves the Wazuh rule logic end to end (Sysmon event -> decoded -> alert). 
 the same command line and the same `.dmp` event, which is what the rules key on; on this host the dump
 step would additionally be blocked by LSA protection, and that block is itself a useful signal.
 
+**Update (2026-12-07): 101025 was re-validated with a real LSASS dump** — see the next section. The stand-in
+run below is kept for the record.
+
+## Real LSASS dump (2026-12-07)
+
+The command-line rule 101025 was re-run with the genuine attack, not a stand-in: `rundll32.exe
+comsvcs.dll, MiniDump <lsass_pid>` against the live LSASS process. On this host two Defender layers
+block it, each identified from `Get-MpThreatDetection` and allowed **only for the test** (one threat ID
+at a time, removed right after):
+
+| Layer | ThreatID | Name | Resource |
+|---|---|---|---|
+| AMSI (PowerShell script text) | 2147807171 | `HackTool:PowerShell/Lsassdump.A` | `amsi:…powershell.exe` |
+| Command-line / behavior block | 2147786203 | `HackTool:Win32/DumpLsass.H` | the rundll32 comsvcs MiniDump command line |
+
+Procedure (both IDs removed afterwards; `Get-MpPreference` and the
+`Windows Defender\Threats\ThreatIDDefaultAction` registry key both verified empty):
+
+    Add-MpPreference -ThreatIDDefaultAction_Ids 2147807171 -ThreatIDDefaultAction_Actions Allow
+    Add-MpPreference -ThreatIDDefaultAction_Ids 2147786203 -ThreatIDDefaultAction_Actions Allow
+    # run the real dump (sent from ubuntuai over SSH), then:
+    Remove-MpPreference -ThreatIDDefaultAction_Ids 2147786203
+    Remove-MpPreference -ThreatIDDefaultAction_Ids 2147807171
+
+With Defender's signatures allowed, `rundll32` launched and Sysmon logged event 1, so **101025 fired at
+level 12** on the real command line. The dump itself still **failed** — `rundll32 … Access is denied` —
+because LSA protection (`RunAsPPL = 2`, UEFI-locked) refuses the memory read in the kernel regardless of
+Defender. So **no credentials were read and no `.dmp` was written**: the rule is proven on the genuine
+attack while the host's own hardening prevents the actual theft. This is the intended defense-in-depth
+outcome, and `RunAsPPL` was never touched.
+
+Notes:
+- The same command line also satisfies 101026 (it names `lsass` and `.dmp`), but Wazuh raised only the
+  more specific 101025 for that event. 101026 keeps its stand-in validation below.
+- 101027 (a `.dmp` **file** created) did not re-fire here, because the blocked dump wrote no file. That a
+  real LSASS dump produces no `.dmp` on this host is itself the useful finding; 101027's file-creation
+  logic stays validated by the stand-in and the WerFault/dwm baseline below.
+
 ## Baseline (before writing the rules)
 Sysmon history on the workstation ran from 2026-06-12 to 2026-12-05. In that window:
 - **No LSASS-dump command lines** (the only `lsass` process-creation event was `lsass.exe` starting at boot).
@@ -48,7 +86,8 @@ Sysmon history on the workstation ran from 2026-06-12 to 2026-12-05. In that win
 
 | Test | Rule | Level | Fired |
 |---|---|---|---|
-| comsvcs MiniDump pattern | 101025 | 12 | YES |
+| comsvcs MiniDump pattern (stand-in, 2026-12-05) | 101025 | 12 | YES |
+| **real comsvcs LSASS dump** (2026-12-07, Defender allowed, PPL blocked the read) | 101025 | 12 | **YES (live)** |
 | lsass + dump option | 101026 | 12 | YES |
 | `.dmp` file created | 101027 | 10 | YES |
 | **Negative:** truncated `comsvcs.dll Mi` (no `MiniDump` keyword) | 101025 | — | **No alert (correct)** |
@@ -67,7 +106,8 @@ returned, only the upper bound is known.
 
 | Rule | Start (UTC) | End (UTC) | Alert (UTC) | Time-to-detect |
 |---|---|---|---|---|
-| 101025 | 02:13:49.691 | 02:13:49.758 | 02:13:50.674 | **0.92–0.98 s** |
+| 101025 | 02:13:49.691 | 02:13:49.758 | 02:13:50.674 | **0.92–0.98 s** (stand-in) |
+| 101025 | 22:56:50.343 | 22:56:55.414 | 22:56:56.384 | **0.97–6.04 s** (real dump; span is rundll32's pre-block delay, detection ≈1 s after return) |
 | 101026 | 02:14:49.364 | 02:14:49.428 | 02:14:50.439 | **1.01–1.08 s** |
 | 101027 | 02:36:51.337 | 02:36:51.598 | 02:36:52.332 | **0.73–1.00 s** (new file `C:\temp\ttd_<n>.dmp`) |
 
@@ -96,9 +136,51 @@ Recorded as a narrowed known gap in the RUNBOOK.
 
 ## Captured alerts (real, redacted)
 
-Extracted 2026-12-05 from `/var/ossec/logs/alerts/alerts.json`, trimmed to the fields a reviewer needs.
-**Redacted:** the computer name and account were replaced (`WIN11-LAB`, `labadmin`). Doubled backslashes
-are how Wazuh stores Windows paths in EventChannel fields. All three were raised by the safe stand-ins above.
+Extracted 2026-12-05 (stand-ins) and 2026-12-07 (real dump) from `/var/ossec/logs/alerts/alerts.json`, trimmed to
+the fields a reviewer needs. **Redacted:** the computer name and account were replaced (`WIN11-LAB`, `labadmin`).
+Doubled backslashes are how Wazuh stores Windows paths in EventChannel fields.
+
+**Rule 101025 (real comsvcs LSASS dump, level 12 — 2026-12-07).** Parent is `sshd-session.exe` because the test was
+sent from ubuntuai over SSH; the matched process is the `cmd /c` that carried the rundll32 comsvcs MiniDump line.
+
+```json
+{
+  "timestamp": "2026-12-07T22:56:56.384+0000",
+  "rule": {
+    "id": "101025",
+    "level": 12,
+    "description": "Tripwire [T1003.001]: comsvcs.dll MiniDump run by C:\\\\Windows\\\\System32\\\\cmd.exe — LSASS memory dump attempt: \\\"c:\\\\windows\\\\system32\\\\cmd.exe\\\" /c \\\"rundll32.exe C:\\\\Windows\\\\System32\\\\comsvcs.dll, MiniDump 812 C:\\\\temp\\\\lsass_ttd.dmp full\\\"",
+    "mitre": { "id": [ "T1003.001" ], "tactic": [ "Credential Access" ], "technique": [ "LSASS Memory" ] },
+    "groups": [ "tripwire", "credential_access", "lsass_dump" ]
+  },
+  "agent": { "id": "002", "name": "win11-workstation", "ip": "192.168.248.129" },
+  "decoder": { "name": "windows_eventchannel" },
+  "location": "EventChannel",
+  "data": {
+    "win": {
+      "system": {
+        "providerName": "Microsoft-Windows-Sysmon",
+        "eventID": "1",
+        "systemTime": "2026-12-07T22:56:55.3773082Z",
+        "channel": "Microsoft-Windows-Sysmon/Operational",
+        "computer": "WIN11-LAB"
+      },
+      "eventdata": {
+        "utcTime": "2026-12-07 22:56:50.362",
+        "processId": "7208",
+        "image": "C:\\\\Windows\\\\System32\\\\cmd.exe",
+        "originalFileName": "Cmd.Exe",
+        "commandLine": "\\\"c:\\\\windows\\\\system32\\\\cmd.exe\\\" /c \\\"rundll32.exe C:\\\\Windows\\\\System32\\\\comsvcs.dll, MiniDump 812 C:\\\\temp\\\\lsass_ttd.dmp full\\\"",
+        "parentImage": "C:\\\\Program Files\\\\OpenSSH\\\\sshd-session.exe",
+        "parentCommandLine": "\\\"c:\\\\program files\\\\openssh/sshd-session.exe\\\" -z",
+        "integrityLevel": "High",
+        "user": "WIN11-LAB\\\\labadmin"
+      }
+    }
+  }
+}
+```
+
 
 **Rule 101025 (comsvcs MiniDump command line, level 12)**
 

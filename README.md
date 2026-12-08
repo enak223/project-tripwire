@@ -40,7 +40,7 @@ Not a rule dump. A detection engineering portfolio.
 | T1110.001 | Brute Force: Password Guessing (SSH) | Credential Access | 101006 / 101007 | 14 | ~1 s | 🟢 High | ✅ Validated |
 | T1543.002 | Create/Modify System Process: Systemd Service | Persistence | 101009 | 11 | ~0.9 s | 🟢 High | ✅ Validated |
 | T1547.001 | Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder | Persistence | 101021 | 10 | 0.9–1.0 s¹ | 🟡 Medium | ✅ Validated (Windows, Sysmon) |
-| T1003.001 | OS Credential Dumping: LSASS Memory | Credential Access | 101025 / 101026 / 101027 | 12 / 10 | 0.9–1.0 s / 1.0–1.1 s / 0.7–1.0 s¹ | 🟡 Medium | ✅ Validated (Windows, safe stand-ins) |
+| T1003.001 | OS Credential Dumping: LSASS Memory | Credential Access | 101025 / 101026 / 101027 | 12 / 10 | 0.9–1.0 s / 1.0–1.1 s / 0.7–1.0 s¹ | 🟢 High / 🟡 Medium | ✅ Validated (Windows; 101025 real dump) |
 | T1105 | Ingress Tool Transfer (certutil) | Command and Control | 101033 / 101034 | 12 | 0.85–5.6 s / 0.9–1.0 s¹ | 🟢 High² | ✅ Validated (Windows) |
 | T1562.001 | Impair Defenses: Disable or Modify Tools | Defense Evasion | 101010 / 101015 | 14 | ≤ 8 s / ~1.7 s | 🟢 High / 🟡 Medium | ✅ Validated |
 | T1046 | Network Service Discovery | Discovery | 86601 + Suricata sid 1000101 | 10 | ~0.8 s | 🟡 Medium | ✅ Validated |
