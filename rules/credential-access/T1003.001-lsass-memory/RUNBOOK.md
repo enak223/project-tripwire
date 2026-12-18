@@ -1,7 +1,7 @@
 # RUNBOOK: T1003.001 — OS Credential Dumping: LSASS Memory
-**Rule IDs:** 101025, 101026 (command line, level 12) / 101027 (.dmp file, level 10) / 101028, 101029 (known-benign dump writers, level 3)
+**Rule IDs:** 101025, 101026 (command line, level 12) / 101027 (.dmp file, level 10) / 101028, 101029 (known-benign dump writers, level 3) / 101035 (PowerShell `.dmp` write, level 12)
 **Level:** 12 (High) | **Tactic:** Credential Access
-**Platform:** Windows | **Log Source:** Sysmon event 1 (process creation) and event 11 (file creation) -> Wazuh EventChannel
+**Platform:** Windows | **Log Source:** Sysmon event 1 (process creation) and event 11 (file creation) -> Wazuh EventChannel + PowerShell Script Block Logging (event 4104)
 
 **Confidence:** 🟢 High (101025) / 🟡 Medium (101026, 101027). 101025 was validated 2026-12-07 with a **real** comsvcs LSASS dump: the genuine `rundll32 … comsvcs.dll, MiniDump <lsass_pid>` ran (Defender's `HackTool:PowerShell/Lsassdump.A` and `HackTool:Win32/DumpLsass.H` allowed only for the test, removed after) and fired at level 12, while LSA protection blocked the memory read so no credentials were taken. 101026's pattern was also satisfied by that real command line (101025 won the alert); 101027 keeps its stand-in validation, since a blocked dump writes no `.dmp`. A truncated comsvcs load correctly produced no alert. Time-to-detect measured on one clock from ubuntuai.
 
@@ -24,6 +24,10 @@ for an attacker to harvest credentials for lateral movement.
   `\WER\` or a `CrashDumps` folder) and the display watchdog (`dwm.exe` under `\LiveKernelReports\`).
   Each needs the exact program path and folder, and any file whose name contains `lsass` is never
   dropped, so an LSASS dump hidden inside a WER folder still alerts at 101027.
+- **101035 (level 12)** — a PowerShell script block (event 4104) that writes to a `.dmp` via
+  `Set-Content`/`Add-Content`/`Out-File`/`[IO.File]::Write*`. This catches an **in-place rewrite** of an
+  existing `.dmp`, which fires no Sysmon event 11 and so is missed by 101027. Requires PowerShell Script
+  Block Logging enabled and the `Microsoft-Windows-PowerShell/Operational` channel collected by the agent.
 
 ## Detection Architecture Notes
 - This Sysmon config (SwiftOnSecurity) logs **no event 10** (process access), so Wazuh's stock
@@ -42,6 +46,19 @@ for an attacker to harvest credentials for lateral movement.
   dump tool was tested. Event 26 (FileDeleteDetected) does not cover it either: with a temporary `.dmp`
   rule it logged the delete but not the `Set-Content` overwrite. The command-line rules (101025/101026)
   still catch a matching dump command. See the validation record.
+- **Gap closed (2026-12-18):** rule **101035** (level 12) covers the `Set-Content` in-place rewrite via
+  **PowerShell Script Block Logging** (event 4104). Prerequisite on the monitored host: enable script-block
+  logging (`HKLM\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging\EnableScriptBlockLogging=1`,
+  or GPO: Computer Configuration -> Administrative Templates -> Windows PowerShell -> *Turn on PowerShell
+  Script Block Logging*) and collect the channel in the agent `ossec.conf`
+  (`<location>Microsoft-Windows-PowerShell/Operational</location>` with `<log_format>eventchannel</log_format>`).
+  The rule chains from the stock PowerShell rule **91802** (not 91801): 91802 is the broad sibling that would
+  otherwise shadow a child of 91801 (first-match-wins). **Validation status (2026-12-18):** logic-verified. A
+  real decoded 4104 event on the manager carries the exact fields 101035 keys on
+  (`win.eventdata.scriptBlockText`, channel `Microsoft-Windows-PowerShell/Operational`), and the rule+fields
+  were confirmed with `wazuh-logtest`. A clean live end-to-end fire is **pending reliable 4104 forwarding**
+  from win11-workstation, whose domain trust is currently broken — a known Wazuh eventchannel issue where the
+  PowerShell channel goes silent between agent restarts.
 
 ## False Positive Scenarios
 - A developer or support engineer capturing a crash dump of a process for debugging (procdump, Task

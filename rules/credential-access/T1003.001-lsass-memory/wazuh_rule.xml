@@ -61,4 +61,19 @@
     <group>credential_access,lsass_dump,tuning,</group>
   </rule>
 
+  <!-- T1003.001: an in-place .dmp rewrite via PowerShell fires no Sysmon event 11, so 101027 misses it.
+       This covers that gap from PowerShell Script Block Logging (event 4104). Needs the agent to collect
+       Microsoft-Windows-PowerShell/Operational with script-block logging enabled on the host. Chains from
+       the stock PowerShell rule 91802 (not 91801): 91802 is the broad sibling that would otherwise shadow
+       a child of 91801. Id 101035 is the next free id after 101034. -->
+  <rule id="101035" level="12">
+    <if_sid>91802</if_sid>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?is)(?=.*(?:Set-Content|Add-Content|Out-File|WriteAllBytes|WriteAllText|\[IO\.File\]::(?:Write|Create|Open)))(?=.*\.dmp\b)</field>
+    <description>Tripwire [T1003.001]: PowerShell writes to a .dmp file - possible in-place memory-dump write that bypasses Sysmon file-create: $(win.eventdata.scriptBlockText)</description>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+    <group>credential_access,lsass_dump,</group>
+  </rule>
+
 </group>
