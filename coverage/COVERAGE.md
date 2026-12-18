@@ -42,7 +42,7 @@ the per-rule scores and reasons are in each RUNBOOK.md.
 
 | Technique | Name | Detection rules (level) | Confidence |
 |---|---|---|---|
-| [T1003.001](../rules/credential-access/T1003.001-lsass-memory) | OS Credential Dumping: LSASS Memory | 101025 (12), 101026 (12), 101027 (10) | 🟢 High (101025) / 🟡 Medium (101026, 101027) |
+| [T1003.001](../rules/credential-access/T1003.001-lsass-memory) | OS Credential Dumping: LSASS Memory | 101025 (12), 101026 (12), 101027 (10), 101035 (12) | 🟢 High (101025) / 🟡 Medium (101026, 101027) / 🟠 Logic-verified (101035) |
 | [T1003.007](../rules/credential-access/T1003.007-proc-filesystem) | OS Credential Dumping via /proc Filesystem | 101001 (12) | 🟡 Medium |
 | [T1110.001](../rules/credential-access/T1110.001-brute-force) | Brute Force: Password Guessing (SSH) | 101006 (14), 101007 (14) | 🟢 High |
 
