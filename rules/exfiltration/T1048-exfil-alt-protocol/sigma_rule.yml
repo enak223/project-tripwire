@@ -1,0 +1,44 @@
+title: Exfiltration Over Alternative Protocol - Transfer Tool
+id: 3f8c1d57-9a24-4e6b-8c13-7b2f0a9d4e65
+name: tripwire_exfil_alt_protocol
+status: test
+description: >
+  A logged-in user runs a tool capable of sending data off the host (scp, sftp,
+  rsync, nc, ncat) or curl/wget with a file-upload flag. Indicates exfiltration
+  over an alternative protocol (T1048).
+references:
+  - https://attack.mitre.org/techniques/T1048/
+  - https://github.com/enak223/project-tripwire
+author: Eliezer Fuentes
+date: 2026/12/18
+tags:
+  - attack.exfiltration
+  - attack.t1048
+logsource:
+  product: linux
+  service: auditd
+detection:
+  movement_tools:
+    type: 'EXECVE'
+    a0:
+      - 'scp'
+      - 'sftp'
+      - 'rsync'
+      - 'nc'
+      - 'ncat'
+  curl_upload:
+    type: 'EXECVE'
+    a0:
+      - 'curl'
+      - 'wget'
+    a1|contains:
+      - '-T'
+      - '--upload-file'
+      - '-F'
+      - '--form'
+      - '--post-file'
+  condition: movement_tools or curl_upload
+falsepositives:
+  - Admin backups/deploys over scp or rsync
+  - curl/wget uploads to a known internal service (artifact repo, CI)
+level: medium
