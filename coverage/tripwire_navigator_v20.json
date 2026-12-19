@@ -22,6 +22,19 @@
   "hideDisabled": false,
   "techniques": [
     {
+      "techniqueID": "T1560.001",
+      "score": 2,
+      "color": "#ffca28",
+      "comment": "Wazuh rules: 101039 (level 6). Confidence: Medium. Archiving is a common administrative action, so this rule is scoped to archive",
+      "enabled": true,
+      "links": [
+        {
+          "label": "Rule folder",
+          "url": "https://github.com/enak223/project-tripwire/tree/main/rules/collection/T1560.001-archive-data"
+        }
+      ]
+    },
+    {
       "techniqueID": "T1105",
       "score": 3,
       "color": "#66bb6a",
@@ -250,6 +263,10 @@
     },
     {
       "techniqueID": "T1548",
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1560",
       "showSubtechniques": true
     },
     {

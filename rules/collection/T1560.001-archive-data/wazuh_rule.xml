@@ -1,0 +1,27 @@
+<!-- Tripwire Rule: T1560.001 — Archive via Utility -->
+<!-- Rule IDs: 101038 (base), 101039 (alert, level 6) | Tactic: Collection -->
+<!-- Platform: Linux | Log Source: auditd execve -> Wazuh (stock rule 80700) -->
+<!-- Auditd: execve watch on tar/zip/gzip/7z/7za/zstd by a logged-in user (auid>=1000) -->
+<!-- See auditd/audit.rules key=tripwire_archive. Argv paths are not decoded (proctitle is -->
+<!-- hex), so the rule keys on the archive binary run interactively; triage reads the command. -->
+<!-- Validated: 101039 live 2026-12-18 (tar/gzip, auditd execve) -->
+<group name="tripwire,">
+
+  <!-- T1560.001 — Collection: archive utility executed (base, auditd key match) -->
+  <rule id="101038" level="0" noalert="1">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">tripwire_archive</field>
+    <description>Tripwire base: archive utility executed (auditd)</description>
+  </rule>
+
+  <!-- T1560.001 — Collection: data archived by a logged-in user -->
+  <rule id="101039" level="6">
+    <if_sid>101038</if_sid>
+    <description>Tripwire [T1560.001]: Data archived with $(audit.command) by uid $(audit.auid) - possible collection for exfiltration</description>
+    <mitre>
+      <id>T1560.001</id>
+    </mitre>
+    <group>collection,archive_collected_data,</group>
+  </rule>
+
+</group>

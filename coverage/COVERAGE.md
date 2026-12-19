@@ -5,7 +5,7 @@ The same data drives two ATT&CK Navigator layers: [`tripwire_navigator.json`](tr
 (ATT&CK v18.1, the IDs Tripwire and Wazuh use) and [`tripwire_navigator_v20.json`](tripwire_navigator_v20.json)
 (current ATT&CK, for the public Navigator). [**View the heatmap in ATT&CK Navigator**](https://mitre-attack.github.io/attack-navigator/#layerURL=https%3A%2F%2Fraw.githubusercontent.com%2Fenak223%2Fproject-tripwire%2Fmain%2Fcoverage%2Ftripwire_navigator_v20.json)
 
-**15 techniques · 24 detection rules · 8 of 14 Enterprise tactics (ATT&CK v18.1)** · 🟢 9 High · 🟡 5 Medium · 🔴 1 Low
+**16 techniques · 25 detection rules · 9 of 14 Enterprise tactics (ATT&CK v18.1)** · 🟢 9 High · 🟡 6 Medium · 🔴 1 Low
 
 Each technique is listed under the tactic folder it lives in. Confidence is the best score among its rules;
 the per-rule scores and reasons are in each RUNBOOK.md.
@@ -59,6 +59,12 @@ the per-rule scores and reasons are in each RUNBOOK.md.
 |---|---|---|---|
 | [T1021.004](../rules/lateral-movement/T1021.004-remote-services-ssh) | Remote Services: SSH | 101037 (7), 101036 (14) | 🟡 Medium (101037) / 🟢 High (101036) |
 
+## Collection
+
+| Technique | Name | Detection rules (level) | Confidence |
+|---|---|---|---|
+| [T1560.001](../rules/collection/T1560.001-archive-data) | Archive Collected Data (via Utility) | 101039 (6) | 🟡 Medium |
+
 ## Command and Control
 
 | Technique | Name | Detection rules (level) | Confidence |
@@ -67,4 +73,4 @@ the per-rule scores and reasons are in each RUNBOOK.md.
 
 ## Not yet covered
 
-Reconnaissance, Resource Development, Initial Access, Collection, Exfiltration, Impact.
+Reconnaissance, Resource Development, Initial Access, Exfiltration, Impact.
