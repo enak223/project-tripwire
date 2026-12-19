@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-12-19T04:57:04.680+0000",
+  "rule": {
+    "level": 13,
+    "description": "Tripwire [T1490]: Shadow copy / backup deletion by C:\\Windows\\System32\\vssadmin.exe - inhibit system recovery (ransomware precursor): vssadmin  delete shadows /?",
+    "id": "101044",
+    "mitre": { "id": ["T1490"], "tactic": ["Impact"], "technique": ["Inhibit System Recovery"] },
+    "groups": ["tripwire", "impact", "inhibit_system_recovery"]
+  },
+  "agent": { "id": "002", "name": "win11-workstation", "ip": "192.168.248.129" },
+  "decoder": { "name": "windows_eventchannel" },
+  "data": {
+    "win": {
+      "system": { "providerName": "Microsoft-Windows-Sysmon", "eventID": "1", "channel": "Microsoft-Windows-Sysmon/Operational" },
+      "eventdata": {
+        "image": "C:\\Windows\\System32\\vssadmin.exe",
+        "originalFileName": "VSSADMIN.EXE",
+        "commandLine": "vssadmin  delete shadows /?",
+        "parentImage": "C:\\Windows\\System32\\cmd.exe",
+        "parentCommandLine": "\"C:\\WINDOWS\\system32\\cmd.exe\" /c vssadmin delete shadows /?",
+        "user": "DESKTOP-FD541H5\\aafbc1288-admin",
+        "integrityLevel": "High"
+      }
+    }
+  },
+  "location": "EventChannel"
+}

@@ -178,6 +178,19 @@
       ]
     },
     {
+      "techniqueID": "T1490",
+      "score": 3,
+      "color": "#66bb6a",
+      "comment": "Wazuh rules: 101044 (level 13), 101045 (level 13). Confidence: High. Deleting Volume Shadow Copies, wiping backups, and disabling Windows recovery are",
+      "enabled": true,
+      "links": [
+        {
+          "label": "Rule folder",
+          "url": "https://github.com/enak223/project-tripwire/tree/main/rules/impact/T1490-inhibit-system-recovery"
+        }
+      ]
+    },
+    {
       "techniqueID": "T1190",
       "score": 2,
       "color": "#ffca28",

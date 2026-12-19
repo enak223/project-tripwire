@@ -1,0 +1,37 @@
+title: Inhibit System Recovery - Shadow Copy / Backup Deletion
+id: 6b1e0a84-3d57-4c92-a7f6-9c2b4e8d150a
+name: tripwire_inhibit_system_recovery
+status: test
+description: >
+  A process deletes Volume Shadow Copies or backups, or disables Windows
+  recovery (vssadmin, wmic shadowcopy, wbadmin, bcdedit, WMI/PowerShell). This
+  is a near-universal ransomware pre-encryption step (Impact, T1490).
+references:
+  - https://attack.mitre.org/techniques/T1490/
+  - https://github.com/enak223/project-tripwire
+author: Eliezer Fuentes
+date: 2026/12/18
+tags:
+  - attack.impact
+  - attack.t1490
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  shadow_backup:
+    CommandLine|contains:
+      - 'delete shadows'
+      - 'resize shadowstorage'
+      - 'shadowcopy delete'
+      - 'delete catalog'
+      - 'delete systemstatebackup'
+  recovery_disable:
+    CommandLine|contains:
+      - 'recoveryenabled no'
+      - 'bootstatuspolicy ignoreallfailures'
+      - 'Win32_Shadowcopy'
+  condition: shadow_backup or recovery_disable
+falsepositives:
+  - Intentional backup/shadow-storage maintenance by an administrator
+  - Disk-imaging or recovery-media tooling that adjusts bcdedit
+level: high

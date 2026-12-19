@@ -480,4 +480,27 @@
     <group>initial_access,exploit_public_facing_application,</group>
   </rule>
 
+
+  <!-- ===== Impact ===== -->
+
+  <rule id="101044" level="13">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(vssadmin(\.exe)?\s+(delete\s+shadows|resize\s+shadowstorage)|wmic(\.exe)?\s+shadowcopy\s+delete|wbadmin(\.exe)?\s+delete\s+(catalog|systemstatebackup|backup))</field>
+    <description>Tripwire [T1490]: Shadow copy / backup deletion by $(win.eventdata.image) - inhibit system recovery (ransomware precursor): $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1490</id>
+    </mitre>
+    <group>impact,inhibit_system_recovery,</group>
+  </rule>
+
+  <rule id="101045" level="13">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(bcdedit(\.exe)?\s.*(recoveryenabled\s+no|bootstatuspolicy\s+ignoreallfailures)|(Remove-CimInstance|Remove-WmiObject|Delete)[^\n]*Win32_Shadowcopy|Win32_Shadowcopy[^\n]*\.Delete)</field>
+    <description>Tripwire [T1490]: Recovery disabled / shadow copies removed via $(win.eventdata.image) - inhibit system recovery: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1490</id>
+    </mitre>
+    <group>impact,inhibit_system_recovery,</group>
+  </rule>
+
 </group>
