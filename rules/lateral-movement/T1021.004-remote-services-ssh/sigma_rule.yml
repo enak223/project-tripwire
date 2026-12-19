@@ -1,0 +1,28 @@
+title: SSH Lateral Movement - Success After Brute Force
+id: 7c2f1a93-5e84-4d21-9b6a-2f0c8d4e1a77
+name: tripwire_ssh_lateral_movement
+status: test
+description: >
+  A successful SSH login from an internal host shortly after a valid-user
+  brute-force burst from the same source IP. Guessed credentials used for
+  access indicate lateral movement via remote services (SSH).
+references:
+  - https://attack.mitre.org/techniques/T1021/004/
+  - https://github.com/enak223/project-tripwire
+author: Eliezer Fuentes
+date: 2026/12/18
+tags:
+  - attack.lateral-movement
+  - attack.t1021.004
+logsource:
+  product: linux
+  service: sshd
+detection:
+  success:
+    - 'Accepted password'
+    - 'Accepted publickey'
+  condition: success
+falsepositives:
+  - Routine administrative SSH between internal hosts
+  - A legitimate user who mistyped a password repeatedly then logged in
+level: high

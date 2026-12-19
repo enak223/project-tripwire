@@ -38,7 +38,7 @@
       "techniqueID": "T1003.001",
       "score": 3,
       "color": "#66bb6a",
-      "comment": "Wazuh rules: 101025 (level 12), 101026 (level 12), 101027 (level 10). Confidence: High (101025) / Medium (101026, 101027). 101025 was validated 2026-12-07 with a **real** comsvcs LSASS dump: the genuine `rundll32 … comsvcs.dll, MiniDump <lsass_pid>` ran (Defender's `HackTool:PowerShell/Lsassdump.A` and `HackTool:Win32/DumpLsass.H` allowed only for the test, removed after) and fired at level 12, while LSA protection blocked the memory read so no credentials were taken. 101026's pattern was also satisfied by that real command line (101025 won the alert); 101027 keeps its stand-in validation, since a blocked dump writes no `.dmp`. A truncated comsvcs load correctly produced no alert. Time-to-detect measured on one clock from ubuntuai.",
+      "comment": "Wazuh rules: 101025 (level 12), 101026 (level 12), 101027 (level 10), 101035 (level 12). Confidence: High (101025) / Medium (101026, 101027). 101025 was validated 2026-12-07 with a **real** comsvcs LSASS dump: the genuine `rundll32 … comsvcs.dll, MiniDump <lsass_pid>` ran (Defender's `HackTool:PowerShell/Lsassdump.A` and `HackTool:Win32/DumpLsass.H` allowed only for the test, removed after) and fired at level 12, while LSA protection blocked the memory read so no credentials were taken. 101026's pattern was also satisfied by that real command line (101025 won the alert); 101027 keeps its stand-in validation, since a blocked dump writes no `.dmp`. A truncated comsvcs load correctly produced no alert. Time-to-detect measured on one clock from ubuntuai.",
       "enabled": true,
       "links": [
         {
@@ -152,6 +152,19 @@
       ]
     },
     {
+      "techniqueID": "T1021.004",
+      "score": 3,
+      "color": "#66bb6a",
+      "comment": "Wazuh rules: 101037 (level 7), 101036 (level 14). Confidence: Medium (101037) / High (101036). 101037 is a visibility rule — it fires on",
+      "enabled": true,
+      "links": [
+        {
+          "label": "Rule folder",
+          "url": "https://github.com/enak223/project-tripwire/tree/main/rules/lateral-movement/T1021.004-remote-services-ssh"
+        }
+      ]
+    },
+    {
       "techniqueID": "T1136.001",
       "score": 3,
       "color": "#66bb6a",
@@ -205,6 +218,10 @@
     },
     {
       "techniqueID": "T1003",
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1021",
       "showSubtechniques": true
     },
     {

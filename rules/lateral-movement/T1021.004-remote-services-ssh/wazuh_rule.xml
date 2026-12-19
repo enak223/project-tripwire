@@ -1,0 +1,33 @@
+<!-- Tripwire Rule: T1021.004 — Remote Services: SSH -->
+<!-- Rule IDs: 101037 (internal SSH success, visibility) / 101036 (success after brute force) | Tactic: Lateral Movement -->
+<!-- Platform: Linux | Log Source: Syslog/Journald -> Wazuh -->
+<!-- 101037 chains from stock 5715 (sshd authentication success), restricted to RFC1918 sources. -->
+<!-- 101036 chains from 101037 and correlates a prior 101007 (valid-user brute force) from the -->
+<!-- same source IP within 600 s: guessed creds followed by a real login = lateral movement. -->
+<!-- Validated: 101037 live 2026-12-18 (visibility) / 101036 logic-verified via wazuh-logtest -->
+<group name="tripwire,">
+
+  <!-- T1021.004 — Lateral Movement: internal SSH login success (baseline visibility) -->
+  <rule id="101037" level="7">
+    <if_sid>5715</if_sid>
+    <srcip>192.168.248.0/24</srcip>
+    <description>Tripwire [T1021.004]: Successful interactive SSH from internal host $(srcip) to user $(dstuser) - review for lateral movement</description>
+    <mitre>
+      <id>T1021.004</id>
+    </mitre>
+    <group>lateral_movement,remote_services_ssh,</group>
+  </rule>
+
+  <!-- T1021.004 — Lateral Movement: SSH success shortly after a valid-user brute-force burst -->
+  <rule id="101036" level="14" timeframe="600">
+    <if_sid>101037</if_sid>
+    <if_matched_sid>101007</if_matched_sid>
+    <same_srcip />
+    <description>Tripwire [T1021.004]: SSH login SUCCEEDED from $(srcip) within 10 min of a valid-user brute-force burst - likely lateral movement via guessed credentials</description>
+    <mitre>
+      <id>T1021.004</id>
+    </mitre>
+    <group>lateral_movement,remote_services_ssh,valid_accounts,</group>
+  </rule>
+
+</group>
