@@ -5,7 +5,7 @@ The same data drives two ATT&CK Navigator layers: [`tripwire_navigator.json`](tr
 (ATT&CK v18.1, the IDs Tripwire and Wazuh use) and [`tripwire_navigator_v20.json`](tripwire_navigator_v20.json)
 (current ATT&CK, for the public Navigator). [**View the heatmap in ATT&CK Navigator**](https://mitre-attack.github.io/attack-navigator/#layerURL=https%3A%2F%2Fraw.githubusercontent.com%2Fenak223%2Fproject-tripwire%2Fmain%2Fcoverage%2Ftripwire_navigator_v20.json)
 
-**18 techniques · 28 detection rules · 11 of 14 Enterprise tactics (ATT&CK v18.1)** · 🟢 9 High · 🟡 8 Medium · 🔴 1 Low
+**19 techniques · 30 detection rules · 12 of 14 Enterprise tactics (ATT&CK v18.1)** · 🟢 10 High · 🟡 8 Medium · 🔴 1 Low
 
 Each technique is listed under the tactic folder it lives in. Confidence is the best score among its rules;
 the per-rule scores and reasons are in each RUNBOOK.md.
@@ -83,6 +83,12 @@ the per-rule scores and reasons are in each RUNBOOK.md.
 |---|---|---|---|
 | [T1048](../rules/exfiltration/T1048-exfil-alt-protocol) | Exfiltration Over Alternative Protocol | 101041 (7), 101042 (8) | 🟡 Medium |
 
+## Impact
+
+| Technique | Name | Detection rules (level) | Confidence |
+|---|---|---|---|
+| [T1490](../rules/impact/T1490-inhibit-system-recovery) | Inhibit System Recovery | 101044 (13), 101045 (13) | 🟢 High |
+
 ## Not yet covered
 
-Reconnaissance, Resource Development, Impact.
+Reconnaissance, Resource Development.
