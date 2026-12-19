@@ -627,7 +627,7 @@ so the lab keeps VBS on and documents the drift.
 | v1.0 | Sigma → Elastic EQL conversion pipeline (plus Lucene) | ✅ Complete |
 | v1.1 | Tripwire + GhostNet unified alert dashboard | ✅ Complete — [`dashboards/`](dashboards/) |
 | v1.2 | CI pipeline — auto-validate rule XML on push | ✅ Complete |
-| v1.3 | Migrate mapping to ATT&CK v19+ (Stealth / Defense Impairment, T1562.001 → T1685) once Wazuh's MITRE data supports it | 🔲 Planned |
+| v1.3 | Migrate mapping to ATT&CK v19+ (Stealth / Defense Impairment, T1562.001 → T1685) once Wazuh's MITRE data supports it | 🟡 Ready — one-command migration in place ([`scripts/migrate_attack_version.py`](scripts/migrate_attack_version.py), [guide](docs/ATTACK_V19_MIGRATION.md)); gated on Wazuh shipping v19+ MITRE data |
 
 ---
 
