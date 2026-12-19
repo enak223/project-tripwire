@@ -28,7 +28,7 @@ Not a rule dump. A detection engineering portfolio.
 
 ---
 
-## ✅ Detection Coverage (v0.5 in progress — 17 techniques, updated 2026-12-18)
+## ✅ Detection Coverage (v0.5 in progress — 18 techniques, updated 2026-12-18)
 
 | Technique | Name | Tactic | Rule ID | Level | Time-to-Detect | Confidence | Status |
 |-----------|------|--------|---------|-------|----------------|------------|--------|
@@ -49,6 +49,7 @@ Not a rule dump. A detection engineering portfolio.
 | T1021.004 | Remote Services: SSH | Lateral Movement | 101037 / 101036 | 7 / 14 | ~1 s | 🟡 Medium / 🟢 High | ✅ Validated (Linux; 101037 live, 101036 logic-verified) |
 | T1560.001 | Archive via Utility | Collection | 101039 | 6 | ~1 s | 🟡 Medium | ✅ Validated (Linux; auditd execve) |
 | T1048 | Exfiltration Over Alternative Protocol | Exfiltration | 101041 / 101042 | 7 / 8 | ~1 s | 🟡 Medium | ✅ Validated (Linux; scp + curl -T live) |
+| T1190 | Exploit Public-Facing Application | Initial Access | 101043 | 10 | ~1 s | 🟡 Medium | ✅ Validated (Linux; Apache access log) |
 
 Time-to-detect is measured from the attack finishing to the Wazuh alert, on a single clock (both taken
 on ubuntuai), with about ±0.6 s of noise. T1046 is measured from Suricata's detection to the Wazuh alert.
@@ -285,7 +286,7 @@ project-tripwire/
 │   ├── backends/                              # Field mappings: Splunk add-ons, Elastic ECS (Filebeat, Sysmon)
 │   └── compiled/                              # splunk/*.spl, elastic-lucene/*.lucene, elastic-eql/*.eql (generated)
 │
-├── rules/                                     # 17 techniques · 10 tactics · ART-validated
+├── rules/                                     # 18 techniques · 11 tactics · ART-validated
 │   ├── command-and-control/
 │   │   └── T1105-ingress-tool-transfer/       # Windows (certutil download, Sysmon event 1)
 │   ├── credential-access/

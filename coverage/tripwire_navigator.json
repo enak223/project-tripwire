@@ -178,6 +178,19 @@
       ]
     },
     {
+      "techniqueID": "T1190",
+      "score": 2,
+      "color": "#ffca28",
+      "comment": "Wazuh rules: 101043 (level 10). Confidence: Medium. Internet-facing web servers are scanned constantly, so",
+      "enabled": true,
+      "links": [
+        {
+          "label": "Rule folder",
+          "url": "https://github.com/enak223/project-tripwire/tree/main/rules/initial-access/T1190-exploit-public-app"
+        }
+      ]
+    },
+    {
       "techniqueID": "T1021.004",
       "score": 3,
       "color": "#66bb6a",
