@@ -5,7 +5,7 @@ The same data drives two ATT&CK Navigator layers: [`tripwire_navigator.json`](tr
 (ATT&CK v18.1, the IDs Tripwire and Wazuh use) and [`tripwire_navigator_v20.json`](tripwire_navigator_v20.json)
 (current ATT&CK, for the public Navigator). [**View the heatmap in ATT&CK Navigator**](https://mitre-attack.github.io/attack-navigator/#layerURL=https%3A%2F%2Fraw.githubusercontent.com%2Fenak223%2Fproject-tripwire%2Fmain%2Fcoverage%2Ftripwire_navigator_v20.json)
 
-**14 techniques · 21 detection rules · 7 of 14 Enterprise tactics (ATT&CK v18.1)** · 🟢 8 High · 🟡 5 Medium · 🔴 1 Low
+**15 techniques · 24 detection rules · 8 of 14 Enterprise tactics (ATT&CK v18.1)** · 🟢 9 High · 🟡 5 Medium · 🔴 1 Low
 
 Each technique is listed under the tactic folder it lives in. Confidence is the best score among its rules;
 the per-rule scores and reasons are in each RUNBOOK.md.
@@ -42,7 +42,7 @@ the per-rule scores and reasons are in each RUNBOOK.md.
 
 | Technique | Name | Detection rules (level) | Confidence |
 |---|---|---|---|
-| [T1003.001](../rules/credential-access/T1003.001-lsass-memory) | OS Credential Dumping: LSASS Memory | 101025 (12), 101026 (12), 101027 (10), 101035 (12) | 🟢 High (101025) / 🟡 Medium (101026, 101027) / 🟠 Logic-verified (101035) |
+| [T1003.001](../rules/credential-access/T1003.001-lsass-memory) | OS Credential Dumping: LSASS Memory | 101025 (12), 101026 (12), 101027 (10), 101035 (12) | 🟢 High (101025) / 🟡 Medium (101026, 101027) |
 | [T1003.007](../rules/credential-access/T1003.007-proc-filesystem) | OS Credential Dumping via /proc Filesystem | 101001 (12) | 🟡 Medium |
 | [T1110.001](../rules/credential-access/T1110.001-brute-force) | Brute Force: Password Guessing (SSH) | 101006 (14), 101007 (14) | 🟢 High |
 
@@ -53,6 +53,12 @@ the per-rule scores and reasons are in each RUNBOOK.md.
 | [T1046](../rules/discovery/T1046-network-scan) | Network Service Discovery | 86601 (10) | 🟡 Medium |
 | [T1082](../rules/discovery/T1082-system-info) | System Information Discovery | 101014 (5) | 🟡 Medium |
 
+## Lateral Movement
+
+| Technique | Name | Detection rules (level) | Confidence |
+|---|---|---|---|
+| [T1021.004](../rules/lateral-movement/T1021.004-remote-services-ssh) | Remote Services: SSH | 101037 (7), 101036 (14) | 🟡 Medium (101037) / 🟢 High (101036) |
+
 ## Command and Control
 
 | Technique | Name | Detection rules (level) | Confidence |
@@ -61,4 +67,4 @@ the per-rule scores and reasons are in each RUNBOOK.md.
 
 ## Not yet covered
 
-Reconnaissance, Resource Development, Initial Access, Lateral Movement, Collection, Exfiltration, Impact.
+Reconnaissance, Resource Development, Initial Access, Collection, Exfiltration, Impact.

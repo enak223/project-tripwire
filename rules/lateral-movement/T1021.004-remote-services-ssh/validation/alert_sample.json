@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-12-19T00:49:00.297+0000",
+  "rule": {
+    "level": 7,
+    "description": "Tripwire [T1021.004]: Successful interactive SSH from internal host 192.168.248.139 to user lmtest - review for lateral movement",
+    "id": "101037",
+    "mitre": {
+      "id": ["T1021.004"],
+      "tactic": ["Lateral Movement"],
+      "technique": ["Remote Services: SSH"]
+    },
+    "groups": ["tripwire", "lateral_movement", "remote_services_ssh"]
+  },
+  "agent": { "id": "003", "name": "ubuntu-webserver", "ip": "192.168.31.133" },
+  "decoder": { "parent": "sshd", "name": "sshd" },
+  "data": { "srcip": "192.168.248.139", "srcport": "57156", "dstuser": "lmtest" },
+  "full_log": "2026-12-18T19:48:59.137233-05:00 u-webserver sshd-session[16555]: Accepted password for lmtest from 192.168.248.139 port 57156 ssh2",
+  "location": "/var/log/auth.log"
+}

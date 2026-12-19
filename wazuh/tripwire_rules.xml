@@ -392,4 +392,30 @@
     </mitre>
     <group>command_control,ingress_tool_transfer,lolbin,</group>
   </rule>
+
+  <!-- ===== Lateral Movement ===== -->
+
+  <!-- T1021.004 — Lateral Movement: internal SSH login success (baseline visibility) -->
+  <rule id="101037" level="7">
+    <if_sid>5715</if_sid>
+    <srcip>192.168.248.0/24</srcip>
+    <description>Tripwire [T1021.004]: Successful interactive SSH from internal host $(srcip) to user $(dstuser) - review for lateral movement</description>
+    <mitre>
+      <id>T1021.004</id>
+    </mitre>
+    <group>lateral_movement,remote_services_ssh,</group>
+  </rule>
+
+  <!-- T1021.004 — Lateral Movement: SSH success shortly after a valid-user brute-force burst -->
+  <rule id="101036" level="14" timeframe="600">
+    <if_sid>101037</if_sid>
+    <if_matched_sid>101007</if_matched_sid>
+    <same_srcip />
+    <description>Tripwire [T1021.004]: SSH login SUCCEEDED from $(srcip) within 10 min of a valid-user brute-force burst - likely lateral movement via guessed credentials</description>
+    <mitre>
+      <id>T1021.004</id>
+    </mitre>
+    <group>lateral_movement,remote_services_ssh,valid_accounts,</group>
+  </rule>
+
 </group>
