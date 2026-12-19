@@ -625,7 +625,7 @@ so the lab keeps VBS on and documents the drift.
 | v0.5 | Coverage matrix markdown report | ✅ Complete |
 | v1.0 | Sigma → Splunk SPL conversion pipeline | ✅ Complete |
 | v1.0 | Sigma → Elastic EQL conversion pipeline (plus Lucene) | ✅ Complete |
-| v1.1 | Tripwire + GhostNet unified alert dashboard | 🔲 Planned |
+| v1.1 | Tripwire + GhostNet unified alert dashboard | ✅ Complete — [`dashboards/`](dashboards/) |
 | v1.2 | CI pipeline — auto-validate rule XML on push | ✅ Complete |
 | v1.3 | Migrate mapping to ATT&CK v19+ (Stealth / Defense Impairment, T1562.001 → T1685) once Wazuh's MITRE data supports it | 🔲 Planned |
 
