@@ -43,3 +43,13 @@
 -a always,exit -F arch=b64 -S execve -F exe=/usr/bin/7z   -F auid>=1000 -F auid!=-1 -k tripwire_archive
 -a always,exit -F arch=b64 -S execve -F exe=/usr/bin/7za  -F auid>=1000 -F auid!=-1 -k tripwire_archive
 -a always,exit -F arch=b64 -S execve -F exe=/usr/bin/zstd -F auid>=1000 -F auid!=-1 -k tripwire_archive
+
+# T1048 — Exfiltration Over Alternative Protocol (data-movement tools run by a logged-in user)
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/scp        -F auid>=1000 -F auid!=-1 -k tripwire_exfil
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/sftp       -F auid>=1000 -F auid!=-1 -k tripwire_exfil
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/rsync      -F auid>=1000 -F auid!=-1 -k tripwire_exfil
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/nc         -F auid>=1000 -F auid!=-1 -k tripwire_exfil
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/nc.openbsd -F auid>=1000 -F auid!=-1 -k tripwire_exfil
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/ncat       -F auid>=1000 -F auid!=-1 -k tripwire_exfil
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/curl       -F auid>=1000 -F auid!=-1 -k tripwire_exfil
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/wget       -F auid>=1000 -F auid!=-1 -k tripwire_exfil

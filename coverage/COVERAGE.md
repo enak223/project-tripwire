@@ -5,7 +5,7 @@ The same data drives two ATT&CK Navigator layers: [`tripwire_navigator.json`](tr
 (ATT&CK v18.1, the IDs Tripwire and Wazuh use) and [`tripwire_navigator_v20.json`](tripwire_navigator_v20.json)
 (current ATT&CK, for the public Navigator). [**View the heatmap in ATT&CK Navigator**](https://mitre-attack.github.io/attack-navigator/#layerURL=https%3A%2F%2Fraw.githubusercontent.com%2Fenak223%2Fproject-tripwire%2Fmain%2Fcoverage%2Ftripwire_navigator_v20.json)
 
-**16 techniques · 25 detection rules · 9 of 14 Enterprise tactics (ATT&CK v18.1)** · 🟢 9 High · 🟡 6 Medium · 🔴 1 Low
+**17 techniques · 27 detection rules · 10 of 14 Enterprise tactics (ATT&CK v18.1)** · 🟢 9 High · 🟡 7 Medium · 🔴 1 Low
 
 Each technique is listed under the tactic folder it lives in. Confidence is the best score among its rules;
 the per-rule scores and reasons are in each RUNBOOK.md.
@@ -63,7 +63,7 @@ the per-rule scores and reasons are in each RUNBOOK.md.
 
 | Technique | Name | Detection rules (level) | Confidence |
 |---|---|---|---|
-| [T1560.001](../rules/collection/T1560.001-archive-data) | Archive Collected Data (via Utility) | 101039 (6) | 🟡 Medium |
+| [T1560.001](../rules/collection/T1560.001-archive-data) | Archive via Utility | 101039 (6) | 🟡 Medium |
 
 ## Command and Control
 
@@ -71,6 +71,12 @@ the per-rule scores and reasons are in each RUNBOOK.md.
 |---|---|---|---|
 | [T1105](../rules/command-and-control/T1105-ingress-tool-transfer) | Ingress Tool Transfer (certutil download) | 101033 (12), 101034 (12) | 🟢 High (101033, 101034) |
 
+## Exfiltration
+
+| Technique | Name | Detection rules (level) | Confidence |
+|---|---|---|---|
+| [T1048](../rules/exfiltration/T1048-exfil-alt-protocol) | Exfiltration Over Alternative Protocol | 101041 (7), 101042 (8) | 🟡 Medium |
+
 ## Not yet covered
 
-Reconnaissance, Resource Development, Initial Access, Exfiltration, Impact.
+Reconnaissance, Resource Development, Initial Access, Impact.

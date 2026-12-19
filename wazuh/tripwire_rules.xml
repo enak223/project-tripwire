@@ -438,4 +438,34 @@
     <group>collection,archive_collected_data,</group>
   </rule>
 
+
+  <!-- ===== Exfiltration ===== -->
+
+  <rule id="101040" level="0" noalert="1">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">tripwire_exfil</field>
+    <description>Tripwire base: outbound transfer tool executed (auditd)</description>
+  </rule>
+
+  <rule id="101041" level="7">
+    <if_sid>101040</if_sid>
+    <field name="audit.command" type="pcre2">^(scp|sftp|rsync|nc|nc\.openbsd|ncat)$</field>
+    <description>Tripwire [T1048]: Outbound transfer tool $(audit.command) run by uid $(audit.auid) - possible exfiltration over alternative protocol</description>
+    <mitre>
+      <id>T1048</id>
+    </mitre>
+    <group>exfiltration,alternative_protocol,</group>
+  </rule>
+
+  <rule id="101042" level="8">
+    <if_sid>101040</if_sid>
+    <field name="audit.command" type="pcre2">^(curl|wget)$</field>
+    <regex type="pcre2">"(-T|--upload-file|-F|--form|--post-file)"</regex>
+    <description>Tripwire [T1048]: $(audit.command) invoked with an upload flag by uid $(audit.auid) - possible data exfiltration</description>
+    <mitre>
+      <id>T1048</id>
+    </mitre>
+    <group>exfiltration,alternative_protocol,data_upload,</group>
+  </rule>
+
 </group>

@@ -165,6 +165,19 @@
       ]
     },
     {
+      "techniqueID": "T1048",
+      "score": 2,
+      "color": "#ffca28",
+      "comment": "Wazuh rules: 101041 (level 7), 101042 (level 8). Confidence: Medium. These tools are legitimate, so the rule is scoped to a **logged-in user**",
+      "enabled": true,
+      "links": [
+        {
+          "label": "Rule folder",
+          "url": "https://github.com/enak223/project-tripwire/tree/main/rules/exfiltration/T1048-exfil-alt-protocol"
+        }
+      ]
+    },
+    {
       "techniqueID": "T1021.004",
       "score": 3,
       "color": "#66bb6a",
