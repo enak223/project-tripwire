@@ -35,3 +35,11 @@
 -a always,exit -F arch=b64 -S execve -F exe=/usr/bin/id -F auid>=1000 -F auid!=-1 -k tripwire_sysinfo
 -a always,exit -F arch=b64 -S execve -F exe=/usr/bin/whoami -F auid>=1000 -F auid!=-1 -k tripwire_sysinfo
 -a always,exit -F arch=b64 -S execve -F exe=/usr/bin/hostname -F auid>=1000 -F auid!=-1 -k tripwire_sysinfo
+
+# T1560.001 — Collection: Archive Collected Data (archive utilities run by a logged-in user)
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/tar  -F auid>=1000 -F auid!=-1 -k tripwire_archive
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/zip  -F auid>=1000 -F auid!=-1 -k tripwire_archive
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/gzip -F auid>=1000 -F auid!=-1 -k tripwire_archive
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/7z   -F auid>=1000 -F auid!=-1 -k tripwire_archive
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/7za  -F auid>=1000 -F auid!=-1 -k tripwire_archive
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/zstd -F auid>=1000 -F auid!=-1 -k tripwire_archive

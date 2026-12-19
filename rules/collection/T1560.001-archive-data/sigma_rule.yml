@@ -1,0 +1,34 @@
+title: Data Archived via Utility
+id: 9a3e6b12-7c48-4f90-b2d1-6e0a5c8f3b21
+name: tripwire_archive_collected_data
+status: test
+description: >
+  A logged-in user runs an archive utility (tar, zip, gzip, 7z, 7za, zstd).
+  Adversaries compress collected files into a single archive to stage them
+  for exfiltration (Collection, T1560.001).
+references:
+  - https://attack.mitre.org/techniques/T1560/001/
+  - https://github.com/enak223/project-tripwire
+author: Eliezer Fuentes
+date: 2026/12/18
+tags:
+  - attack.collection
+  - attack.t1560.001
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    type: 'EXECVE'
+    a0:
+      - 'tar'
+      - 'zip'
+      - 'gzip'
+      - '7z'
+      - '7za'
+      - 'zstd'
+  condition: selection
+falsepositives:
+  - Admin/developer creating backups, release tarballs, or log bundles
+  - User-run build or deploy scripts that compress artifacts
+level: medium

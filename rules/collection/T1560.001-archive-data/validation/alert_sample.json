@@ -1,0 +1,22 @@
+{
+  "timestamp": "2026-12-19T01:19:05.764+0000",
+  "rule": {
+    "level": 6,
+    "description": "Tripwire [T1560.001]: Data archived with tar by uid 1000 - possible collection for exfiltration",
+    "id": "101039",
+    "mitre": { "id": ["T1560.001"], "tactic": ["Collection"], "technique": ["Archive via Utility"] },
+    "groups": ["tripwire", "collection", "archive_collected_data"]
+  },
+  "agent": { "id": "003", "name": "ubuntu-webserver", "ip": "192.168.31.133" },
+  "decoder": { "parent": "auditd", "name": "auditd" },
+  "data": {
+    "audit": {
+      "type": "SYSCALL", "syscall": "59", "success": "yes",
+      "auid": "1000", "uid": "1000", "tty": "pts0", "session": "3",
+      "command": "tar", "exe": "/usr/bin/tar", "key": "tripwire_archive",
+      "execve": { "a0": "tar", "a1": "czf", "a2": "/tmp/loot.tgz", "a3": "/etc/passwd", "a4": "/etc/hosts" },
+      "cwd": "/home/u-webserver"
+    }
+  },
+  "location": "/var/log/audit/audit.log"
+}
