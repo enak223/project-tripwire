@@ -5,10 +5,16 @@ The same data drives two ATT&CK Navigator layers: [`tripwire_navigator.json`](tr
 (ATT&CK v18.1, the IDs Tripwire and Wazuh use) and [`tripwire_navigator_v20.json`](tripwire_navigator_v20.json)
 (current ATT&CK, for the public Navigator). [**View the heatmap in ATT&CK Navigator**](https://mitre-attack.github.io/attack-navigator/#layerURL=https%3A%2F%2Fraw.githubusercontent.com%2Fenak223%2Fproject-tripwire%2Fmain%2Fcoverage%2Ftripwire_navigator_v20.json)
 
-**17 techniques · 27 detection rules · 10 of 14 Enterprise tactics (ATT&CK v18.1)** · 🟢 9 High · 🟡 7 Medium · 🔴 1 Low
+**18 techniques · 28 detection rules · 11 of 14 Enterprise tactics (ATT&CK v18.1)** · 🟢 9 High · 🟡 8 Medium · 🔴 1 Low
 
 Each technique is listed under the tactic folder it lives in. Confidence is the best score among its rules;
 the per-rule scores and reasons are in each RUNBOOK.md.
+
+## Initial Access
+
+| Technique | Name | Detection rules (level) | Confidence |
+|---|---|---|---|
+| [T1190](../rules/initial-access/T1190-exploit-public-app) | Exploit Public-Facing Application | 101043 (10) | 🟡 Medium |
 
 ## Execution
 
@@ -79,4 +85,4 @@ the per-rule scores and reasons are in each RUNBOOK.md.
 
 ## Not yet covered
 
-Reconnaissance, Resource Development, Initial Access, Impact.
+Reconnaissance, Resource Development, Impact.

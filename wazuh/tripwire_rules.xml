@@ -468,4 +468,16 @@
     <group>exfiltration,alternative_protocol,data_upload,</group>
   </rule>
 
+
+  <!-- ===== Initial Access ===== -->
+
+  <rule id="101043" level="10">
+    <if_sid>31103,31104,31105</if_sid>
+    <description>Tripwire [T1190]: Web exploitation attempt against public-facing app - $(url) from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>initial_access,exploit_public_facing_application,</group>
+  </rule>
+
 </group>
